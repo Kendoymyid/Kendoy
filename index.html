@@ -323,7 +323,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
   </div>
   <div id="gchat-ident">
     <label data-i18n="chatGuestName">Nama Anda</label><input id="gchat-nama" autocomplete="name">
-    <label style="margin-top:10px" data-i18n="chatGuestWa">Nomor WhatsApp</label>
+    <label style="margin-top:10px" data-i18n="chatGuestWa">Nomor Telegram</label>
     <input id="gchat-wa" type="tel" placeholder="081234567890" data-i18n-ph="waHint" autocomplete="tel" required>
     <div id="gchat-err" class="auth-err" style="margin-top:8px"></div>
     <button type="button" class="btn" style="margin-top:12px;width:100%" onclick="chatTamuMulai(event)" data-i18n="chatGuestStart">Mulai Chat</button>
@@ -689,31 +689,34 @@ let TOKEN=localStorage.getItem('kv_token')||'';
 
 // ---------- lapisan server: semua panggilan bawa token ----------
 const API_URL='https://script.google.com/macros/s/AKfycbz8rgkXEqjhxaH3lfqB6YB0tt1sJZWSwfLYvVmvL61ix99EcxgwUD2aV9nVaEB-NaYQeA/exec';
+// Panggil API JSON backend (fetch POST text/plain -> tanpa preflight CORS; server balas {ok,result|error}).
 function apiCall(name,args,ok,fail,token){
   const tk=(token!==undefined?token:TOKEN)||'';
+  let selesai=false;
+  const timer=setTimeout(()=>{ if(selesai)return; selesai=true; const m='Server terlalu lama merespons. Coba lagi.'; if(fail)fail(m);else msg(t('failPrefix')+m); },60000);
   fetch(API_URL,{method:'POST',cache:'no-store',redirect:'follow',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    headers:{'Content-Type':'text/plain'},
     body:JSON.stringify({action:name,token:tk,args:args||[]})})
   .then(r=>r.text())
   .then(txt=>{
+    if(selesai)return; selesai=true; clearTimeout(timer);
     let j;
     try{ j=JSON.parse(txt); }catch(e){ throw new Error('Respons server tidak valid.'); }
     if(!j||j.ok!==true) throw new Error((j&&j.error)||'Gagal');
     if(ok) ok(j.result);
   })
   .catch(e=>{
+    if(selesai)return; selesai=true; clearTimeout(timer);
     const m=(e&&e.message)||String(e);
     if(fail)fail(m);else msg(t('failPrefix')+m);
   });
-}
-function srv(name,args,ok,fail){
+}function srv(name,args,ok,fail){
   apiCall(name,args||[],d=>{if(ok)ok(d);},e=>{
     const m=(e&&e.message)||String(e);
     if(/SESI_HABIS/.test(m)){keluarSesi(t('sessionEnded'));return;}
     if(fail)fail(m);else msg(t('failPrefix')+m);
   });
-}
-function keluarSesi(pesan){
+}function keluarSesi(pesan){
   TOKEN='';localStorage.removeItem('kv_token');
   $('layout').classList.remove('show');
   $('auth').classList.add('show');
@@ -796,7 +799,7 @@ function doLogin(ev){
   $('auth-err').textContent=t('checking');
   const selesai=r=>{TOKEN=r.token;localStorage.setItem('kv_token',TOKEN);$('auth-err').textContent='';muatData();};
   const gagal=e=>{$('auth-err').textContent=(e&&e.message)||String(e);};
-  apiCall('login',[l-user.value,l-pass.value],selesai,gagal);
+  apiCall('login',[$('l-user').value,$('l-pass').value],selesai,gagal);
 }
 function doReg(ev){
   ev.preventDefault();
@@ -804,7 +807,7 @@ function doReg(ev){
   $('auth-err').textContent=t('registering');
   const selesai=r=>{TOKEN=r.token;localStorage.setItem('kv_token',TOKEN);$('auth-err').textContent='';muatData();};
   const gagal=e=>{$('auth-err').textContent=(e&&e.message)||String(e);};
-  apiCall('register',[r-user.value,r-nama.value,r-pass.value,r-wa.value],selesai,gagal);
+  apiCall('register',[$('r-user').value,$('r-nama').value,$('r-pass').value,$('r-wa').value],selesai,gagal);
 }
 function doLogout(){
   const t=TOKEN;
@@ -891,7 +894,7 @@ function renderChatTamu(){
   $('gchat-body').style.display='flex';$('gchat-body').classList.add('show');
   $('gchat-form').style.display='flex';$('gchat-form').classList.add('show');
   const gt=$('gchat-title');
-  if(gt){gt.style.display='';gt.textContent=(GUEST_CHAT.nama||'')+(GUEST_CHAT.wa?' · WA '+GUEST_CHAT.wa:'');}
+  if(gt){gt.style.display='';gt.textContent=(GUEST_CHAT.nama||'')+(GUEST_CHAT.wa?' · TG '+GUEST_CHAT.wa:'');}
   if(!GUEST_CHAT.pesan.length){
     body.innerHTML='<div class="cb-empty">'+t('chatWelcome')+'</div>';
   }else{
@@ -936,10 +939,10 @@ const TR={
   showPw:['Tampilkan / sembunyikan password','Show / hide password','显示 / 隐藏密码'],
   chatGuest:['Chat Admin','Chat Admin','联系管理员'],
   chatGuestName:['Nama Anda','Your name','您的姓名'],
-  chatGuestWa:['Nomor WhatsApp','WhatsApp number','WhatsApp 号码'],
+  chatGuestWa:['Nomor Telegram','Telegram number','Telegram 号码'],
   chatGuestStart:['Mulai Chat','Start Chat','开始聊天'],
   chatWelcome:['Silakan tulis pesan untuk admin. Balasan akan muncul di sini.','Write a message to the admin. Replies will appear here.','请给管理员留言，回复会显示在这里。'],
-  waInvalid:['Nomor WhatsApp tidak valid','Invalid WhatsApp number','WhatsApp 号码无效'],
+  waInvalid:['Nomor Telegram tidak valid','Invalid Telegram number','Telegram 号码无效'],
   forgotPw:['Lupa password?','Forgot password?','忘记密码？'],
   waNumber:['Nomor Telegram','Telegram number','Telegram 号码'],
   tgNumber:['Nomor Telegram','Telegram number','Telegram 号码'],
@@ -948,7 +951,7 @@ const TR={
   alamatSaved:['Alamat disimpan','Address saved','地址已保存'],
   tgRegister:['Nomor Telegram (untuk verifikasi / reset password)','Telegram number (for verification / password reset)','Telegram 号码（用于验证/重置密码）'],
   tgHint:['Kirim pesan /start ke bot Telegram KENDOY Vault terlebih dulu, lalu masukkan nomor yang sama.','First send /start to the KENDOY Vault Telegram bot, then enter the same number.','请先向 KENDOY Vault Telegram 机器人发送 /start，然后输入相同号码。'],
-  waOptional:['Nomor WhatsApp (untuk reset password)','WhatsApp number (for password reset)','WhatsApp 号码（用于重置密码）'],
+  waOptional:['Nomor Telegram (untuk reset password)','Telegram number (for password reset)','Telegram 号码（用于重置密码）'],
   waHint:['081234567890','081234567890','081234567890'],
   sendCode:['Kirim Kode','Send Code','发送验证码'],
   saveNewPw:['Simpan Password Baru','Save New Password','保存新密码'],
@@ -1418,14 +1421,14 @@ function renderThreadChat(){
   ttl.textContent=showList?t('chatAdmin'):(CHAT.admin?CHAT.thread:t('chatAdmin'));
   if(showList){}else if(CHAT.admin&&CHAT.thread){
     const th=CHAT.threads.find(x=>x.tamu&&('tamu:'+x.wa)===CHAT.thread);
-    ttl.textContent=th?((th.nama||'Tamu')+' · WA '+th.wa):CHAT.thread;
+    ttl.textContent=th?((th.nama||'Tamu')+' · TG '+th.wa):CHAT.thread;
   }else ttl.textContent=t('chatAdmin');
   if(showList){
     const selNew=$('chat-new');if(selNew)selNew.value='';
     if(!CHAT.threads.length){list.innerHTML='<div class="cl-empty">'+t('chatNoThreads')+'</div>';return;}
     list.innerHTML=CHAT.threads.map(x=>{
       const un=x.tamu?('tamu:'+x.wa):x.user;
-      const label=x.tamu?(x.nama||('Tamu '+String(x.wa||'').slice(-4)))+' · WA '+x.wa:x.user+(x.nama?' · '+x.nama:'');
+      const label=x.tamu?(x.nama||('Tamu '+String(x.wa||'').slice(-4)))+' · TG '+x.wa:x.user+(x.nama?' · '+x.nama:'');
       return '<div class="cl-item" onclick="chatBukaThread(\''+esc(un).replace(/'/g,"\\'")+'\')">'+
       '<div class="cl-av">'+(x.tamu?'👤':esc((x.nama||x.user||'?').trim()[0]||'?').toUpperCase())+'</div>'+
       '<div class="cl-main"><div class="cl-user">'+esc(label)+'</div>'+
