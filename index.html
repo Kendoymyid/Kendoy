@@ -45,6 +45,7 @@ main{flex:1;max-width:1150px;padding:20px 20px 70px}
 .badge.BT{color:var(--dim)}.badge.RL{color:var(--gold2);border-color:var(--gold)}
 .badge.TP{color:var(--green);border-color:var(--green)}.badge.SL{color:var(--red);border-color:var(--red)}
 .badge.Open,.badge.TO{color:var(--dim)}
+.badge.BEP{color:var(--gold2);border-color:var(--gold)}
 table{width:100%;border-collapse:collapse;font-size:.8rem}
 th{color:var(--gold);font-weight:400;letter-spacing:.12em;font-size:.6rem;text-transform:uppercase;text-align:left;padding:10px 8px;border-bottom:1px solid var(--gold);white-space:nowrap}
 td{padding:9px 8px;border-bottom:1px solid rgba(201,164,92,.12);vertical-align:middle}
@@ -516,7 +517,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
         <div style="flex:1;min-width:95px"><label>TP</label><input type="number" step="any" id="f-tp" oninput="autoArah()"></div>
         <div style="flex:1;min-width:95px"><label data-i18n="exit">Exit</label><input type="number" step="any" id="f-exit"></div>
         <div style="flex:1;min-width:110px"><label data-i18n="statusReq">Status *</label>
-          <select id="f-status"><option>Open</option><option>TP</option><option>SL</option><option>TO</option></select></div>
+          <select id="f-status"><option>Open</option><option>TP</option><option>SL</option><option>BEP</option><option>TO</option></select></div>
         <div style="flex:1;min-width:75px"><label>RR</label><input type="number" step="any" id="f-rr"></div>
         <div style="flex:1;min-width:110px"><label data-i18n="courseRate">Kurs (kosong = live)</label><input type="number" step="any" id="f-kurs"></div>
       </div>
@@ -1764,6 +1765,7 @@ function hitungLot(){
 // --- hitung R & PnL (mengikuti rumus Excel: lot x kontrak x jarak harga) ---
 function compute(t){
   if(t.status==='TO'||t.status==='Open')return{r:0,pnl:0,count:false};
+  if(t.status==='BEP')return{r:0,pnl:0,count:true};
   const m=metodeOf(t.metode);
   const riskPct=Number(m&&m.risk?m.risk:DATA.settings['Risk per Trade (%)']||1)/100;
   const modal=modalAkun(t.akun);
@@ -2362,7 +2364,7 @@ function editRow(id){
     '<td><input id="e-entry" type="number" step="any" value="'+(row.entry||'')+'" style="width:75px"></td>'+
     '<td><input id="e-exit" type="number" step="any" value="'+(row.exit||'')+'" style="width:75px"></td>'+
     '<td><input id="e-lot" type="number" step="any" value="'+(row.lot||'')+'" style="width:55px"></td>'+
-    '<td><select id="e-status">'+opt(['Open','TP','SL','TO'],row.status)+'</select></td>'+
+    '<td><select id="e-status">'+opt(['Open','TP','SL','BEP','TO'],row.status)+'</select></td>'+
     '<td><input id="e-rr" type="number" step="any" value="'+(row.rr||'')+'" style="width:50px"></td>'+
     '<td><input id="e-kurs" type="number" step="any" value="'+(row.kurs||'')+'" style="width:65px"></td>'+
     '<td><input id="e-catatan" value="'+(row.catatan||'')+'" style="width:100px"></td>'+
