@@ -18,7 +18,7 @@
 body{background:var(--navy);color:var(--txt);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
 #layout{display:flex;min-height:100vh}
 #layout{align-items:flex-start}
-#sidebar{width:210px;min-width:210px;border-right:1px solid var(--line);padding:26px 0;position:sticky;top:52px;align-self:flex-start;height:calc(100vh - 52px);overflow-y:auto;display:flex;flex-direction:column;align-items:center;background:var(--navy)}
+#sidebar{width:210px;min-width:210px;border-right:1px solid var(--line);padding:26px 0;position:fixed;left:0;top:52px;bottom:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;background:var(--navy);z-index:190}
 #sidebar .brand{margin-bottom:18px;display:flex;flex-direction:column;align-items:center}
 #sidebar .rule{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:8px auto 0}
 /* logo KENDOY emas (ikon K + tulisan) — satu data URI dipakai di 3 tempat */
@@ -66,7 +66,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .best{background:rgba(63,185,132,.1);border:1px solid rgba(63,185,132,.4);padding:5px 11px}
 .edit-row{background:rgba(201,164,92,.07)!important}
 .edit-row input,.edit-row select{padding:5px 6px;font-size:.78rem}
-footer{text-align:center;padding:16px;color:var(--dim);font-size:.66rem;letter-spacing:.3em;border-top:1px solid var(--line)}
+footer{text-align:center;padding:16px 16px 16px 226px;color:var(--dim);font-size:.66rem;letter-spacing:.3em;border-top:1px solid var(--line)}
 #msg{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy2);border:1px solid var(--gold);color:var(--gold2);padding:10px 24px;font-size:.74rem;letter-spacing:.18em;z-index:99}
 /* dialog kustom KENDOY — pengganti confirm/prompt bawaan browser */
 #dlg-bg{display:none;position:fixed;inset:0;background:rgba(2,6,14,.75);z-index:1000;align-items:center;justify-content:center}
@@ -159,7 +159,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
 #tb-menu .sep{height:1px;background:var(--line);margin:6px 0}
 #tb-menu button.out{color:#e0647c}
 #tb-menu button.out .ic{color:#e0647c}
-#layout{padding-top:52px}
+#layout{padding-top:52px;padding-left:210px}
 /* tab terkunci */
 #menu button.locked{opacity:.45}
 #menu button.locked::after{content:' 🔒';font-size:.62rem}
@@ -240,7 +240,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
   /* menu tab pindah ke bawah (bottom nav) */
   #sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;min-width:0;height:auto;overflow-y:visible;flex-direction:column;padding:0;border-right:none;border-top:1px solid var(--line);border-bottom:none;background:rgba(13,21,38,.97);backdrop-filter:blur(6px);z-index:280}
   #sidebar .brand{display:none}
-  #layout{flex-direction:column}
+  #layout{flex-direction:column;padding-left:0}
   #menu{flex-direction:row;flex-wrap:nowrap;justify-content:space-around;align-items:stretch;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   #menu::-webkit-scrollbar{display:none}
   #menu button{flex:1 0 auto;border-left:none;border-top:3px solid transparent;padding:10px 8px;white-space:nowrap;text-align:center;font-size:.62rem;letter-spacing:.06em;min-height:52px;display:flex;align-items:center;justify-content:center}
@@ -252,7 +252,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
   #topbar{gap:10px;padding:0 12px}
   #tb-brand .logo-k{width:92px;height:37px}
   #tb-brand .rule{margin-top:2px}
-  footer{padding-bottom:78px}
+  footer{padding:16px 16px 78px}
   #msg{bottom:72px}
   #chat-btn,#gchat-btn{bottom:72px;right:14px;width:48px;height:48px}
   #chat-panel,#gchat-panel{right:8px;left:8px;width:auto;bottom:16px;height:70vh;max-height:calc(100vh - 90px)}
@@ -385,7 +385,6 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
     <button data-tab="input" data-i18n="inputTrade">Input Trade</button>
     <button data-tab="jurnal" data-i18n="journal">Jurnal</button>
     <button data-tab="cmp" data-i18n="compounding">Compounding</button>
-    <div class="foot" data-i18n="ledger">PRIVATE LEDGER</div>
     <div class="app-ver" id="app-ver-side">v29-12</div>
   </div>
 </aside>
