@@ -259,6 +259,22 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
   #chat-panel,#gchat-panel{right:8px;left:8px;width:auto;bottom:16px;height:70vh;max-height:calc(100vh - 90px)}
   #tb-profil-btn span:last-child{display:none}
 }
+/* ticker pasar live di topbar */
+#tb-ticker{flex:1;min-width:0;overflow:hidden;margin-right:auto;height:52px;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+#tb-ticker .tk-track{display:inline-flex;white-space:nowrap;gap:36px;animation:tkScroll 40s linear infinite;font-size:.74rem;letter-spacing:.04em;color:var(--txt)}
+#tb-ticker:hover .tk-track{animation-play-state:paused}
+#tb-ticker .tk-seg{display:inline-flex;gap:36px;align-items:center}
+#tb-ticker .tk-item{display:inline-flex;align-items:center;white-space:nowrap}
+#tb-ticker .tk-k{color:var(--dim);margin-right:6px;letter-spacing:.12em;font-size:.64rem}
+#tb-ticker .tk-v{color:var(--gold2)}
+#tb-ticker .tk-up{color:var(--green)}#tb-ticker .tk-down{color:var(--red)}
+@keyframes tkScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+/* tab Chart live (TradingView) */
+#tv-box{height:min(72vh,620px);min-height:420px;background:var(--navy2);border:1px solid var(--line);overflow:hidden}
+#tv-box iframe{width:100%;height:100%}
+#tv-box .tradingview-widget-container{height:100%}
+.stat .v.masked{letter-spacing:.12em;color:var(--dim)}
+@media(max-width:800px){#tb-ticker{display:none}}
 </style>
 </head>
 <body>
@@ -342,6 +358,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
     <div class="logo-k" role="img" aria-label="KENDOY"></div>
     <div class="rule"></div>
   </div>
+  <div id="tb-ticker" aria-label="Pasar"><div class="tk-track" id="tk-track"></div></div>
   <div class="tb-lang">
     <button id="tb-lang-btn" onclick="toggleLangMenu(event)"><span class="flag id" id="tb-lang-flag"></span><span id="tb-lang-label">ID</span> ▾</button>
     <div id="tb-lang-menu">
@@ -386,6 +403,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
     <button data-tab="input" data-i18n="inputTrade">Input Trade</button>
     <button data-tab="jurnal" data-i18n="journal">Jurnal</button>
     <button data-tab="cmp" data-i18n="compounding">Compounding</button>
+    <button data-tab="chart" data-i18n="chart">Chart</button>
     <div class="app-ver" id="app-ver-side">v29-12</div>
   </div>
 </aside>
@@ -401,6 +419,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
     <div><label data-i18n="year">Tahun</label><select id="flt-tahun" onchange="renderDash()"></select></div>
     <div><label data-i18n="month">Bulan</label><select id="flt-bulan" onchange="renderDash()"></select></div>
     <div><label data-i18n="day">Hari</label><select id="flt-hari" onchange="renderDash()"></select></div>
+    <div style="flex:0;max-width:none;display:flex;align-items:flex-end"><button class="btn sm" id="btn-tutup-saldo" onclick="toggleTutupSaldo()" title="Tutup/Tampilkan saldo"></button></div>
   </div>
   <div class="stats">
     <div class="stat"><div class="k" data-i18n="balanceUsd">Saldo ($)</div><div class="v" id="s-saldo">-</div></div>
@@ -415,6 +434,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
     <div class="stat"><div class="k" data-i18n="returnPct">Return %</div><div class="v" id="s-ret">-</div></div>
     <div class="stat"><div class="k" data-i18n="totalTrade">Total Trade</div><div class="v" id="s-n">-</div></div>
     <div class="stat"><div class="k" data-i18n="gainCapital">Gain Modal</div><div class="v" id="s-gain">-</div></div>
+    <div class="stat"><div class="k" data-i18n="totalWd">Total Withdraw ($)</div><div class="v" id="s-wd">-</div></div>
   </div>
   <div class="panel"><h3 data-i18n="balanceCurve">Kurva Saldo</h3><canvas id="c-saldo" height="200"></canvas></div>
   <div class="panel"><h3 data-i18n="drawdownCurve">Kurva Drawdown (%)</h3><canvas id="c-dd" height="170"></canvas></div>
@@ -461,6 +481,9 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
   <div class="panel"><h3 data-i18n="balanceCurveCmp">Kurva Saldo: Tanpa vs Dengan Compounding ($)</h3><canvas id="c-cmp" height="200"></canvas>
     <div class="note" style="margin-top:6px"><span style="color:#e6c37a">■</span> <span data-i18n="withoutComp">Tanpa compounding</span> &nbsp; <span style="color:#3fb984">■</span> <span data-i18n="withComp">Dengan compounding (saldo dalam US$)</span></div>
   </div>
+  <div class="panel"><h3 data-i18n="drawdownCurveCmp">Kurva Drawdown Compounding (%)</h3><canvas id="c-dd-cmp" height="170"></canvas>
+    <div class="note" style="margin-top:6px"><span style="color:#d1526a">■</span> <span data-i18n="ddWithComp">Dengan compounding</span> &nbsp; <span style="color:#e6c37a">■</span> <span data-i18n="ddNoComp">Tanpa compounding</span></div>
+  </div>
   <div class="panel">
     <h3 data-i18n="detailPerPeriod">Rincian Per Periode</h3>
     <div class="note" style="margin:0 0 10px" data-i18n="detailNote">Gain % = Σ (R × risk % metode) dari trade di Jurnal pada periode itu. Tanpa compounding: risk selalu dihitung dari modal awal. Dengan compounding: risk dihitung dari saldo berjalan.</div>
@@ -481,6 +504,22 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
       <span id="cmp-pgnav2" style="display:inline-block;margin-right:8px"></span>
       <button class="btn sm" onclick="cmpPage++;renderCompounding()" data-i18n="next">Berikut ›</button>
     </div>
+  </div>
+</section>
+
+<!-- CHART LIVE -->
+<section id="tab-chart" class="tab">
+  <div class="panel">
+    <h3 data-i18n="liveChart">Chart Live (TradingView)</h3>
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:0;min-width:150px"><label data-i18n="pair">Pair</label><select id="tv-symbol" onchange="muatChartTab(true)"></select></div>
+      <div style="flex:0;min-width:120px"><label data-i18n="timeframe">Timeframe</label>
+        <select id="tv-interval" onchange="muatChartTab(true)">
+          <option value="1">1m</option><option value="5">5m</option><option value="15">15m</option><option value="30">30m</option><option value="60" selected>1H</option><option value="240">4H</option><option value="D">1D</option><option value="W">1W</option>
+        </select></div>
+      <div class="note" style="flex:1;margin:0" data-i18n="chartNote">Data candlestick live dari TradingView — butuh koneksi internet. Geser/zoom dan tambah indikator langsung di chart.</div>
+    </div>
+    <div id="tv-box" style="margin-top:12px"></div>
   </div>
 </section>
 
@@ -521,7 +560,11 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
         <div style="flex:1;min-width:75px"><label>RR</label><input type="number" step="any" id="f-rr"></div>
         <div style="flex:1;min-width:110px"><label data-i18n="courseRate">Kurs (kosong = live)</label><input type="number" step="any" id="f-kurs"></div>
       </div>
-      <div class="row"><div style="flex:1"><label data-i18n="note">Catatan</label><input id="f-catatan"></div></div>
+      <div class="row">
+        <div style="flex:0;min-width:140px"><label data-i18n="withdraw">Withdraw ($)</label><input type="number" step="any" id="f-withdraw" placeholder="0"></div>
+        <div style="flex:1"><label data-i18n="note">Catatan</label><input id="f-catatan"></div>
+      </div>
+      <div class="note" data-i18n="withdrawNote">Isi Withdraw ($) bila ada penarikan (WD) pada tanggal tersebut — tercatat di kolom Withdraw pada Jurnal dan ikut terhitung Total Withdraw di Dashboard.</div>
       <button class="btn" type="submit" data-i18n="saveToJournal">Simpan ke Jurnal</button>
     </form>
     <div class="note" data-i18n="lotNote">Lot otomatis: (risk % × basis) ÷ (jarak Entry-SL × kontrak akun), dibulatkan ke bawah ke 0.01. Pilih <b>Mode Lot</b>: tanpa compounding = basis modal akun, dengan compounding = basis equity berjalan (modal + hasil trade Jurnal akun itu).</div>
@@ -548,6 +591,12 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
       <div style="min-width:130px"><label data-i18n="perPage">Tampil per halaman</label>
         <select id="j-per" onchange="jPage=1;renderJurnal()"><option>10</option><option selected>25</option><option>50</option></select></div>
     </div>
+    <div class="row" style="align-items:flex-end;margin-bottom:6px">
+      <div style="flex:0;min-width:0"><button class="btn sm" onclick="unduhJurnal()" data-i18n="downloadCsv">⬇ Download CSV</button></div>
+      <div style="flex:0;min-width:0"><button class="btn sm" onclick="$('file-import').click()" data-i18n="uploadData">⬆ Upload Data</button><input type="file" id="file-import" accept=".csv,.json" style="display:none" onchange="uploadJurnal(event)"></div>
+      <div class="note" id="imp-info" style="flex:1;margin:0"></div>
+    </div>
+    <div class="note" id="j-tot-wd" style="margin:-2px 0 8px"></div>
     <div class="note" data-i18n="filterNote">Saring dulu dengan filter, lalu hapus massal (ada konfirmasi dua langkah).</div>
   </div>
   <div style="text-align:center;margin:0 0 14px">
@@ -558,7 +607,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
   </div>
   <div class="panel tblwrap">
     <table><thead><tr>
-      <th data-i18n="tgl">Tgl</th><th data-i18n="pair">Pair</th><th data-i18n="method">Metode</th><th data-i18n="akun">Akun</th><th data-i18n="source">Sumber</th><th data-i18n="direction">Arah</th><th>Entry</th><th data-i18n="exit">Exit</th><th>Lot</th><th>Status</th><th>R</th><th>PnL $</th><th data-i18n="note">Catatan</th><th data-i18n="aksi">Aksi</th>
+      <th data-i18n="tgl">Tgl</th><th data-i18n="pair">Pair</th><th data-i18n="method">Metode</th><th data-i18n="akun">Akun</th><th data-i18n="source">Sumber</th><th data-i18n="direction">Arah</th><th>Entry</th><th data-i18n="exit">Exit</th><th>Lot</th><th>Status</th><th>R</th><th>PnL $</th><th data-i18n="withdraw">Withdraw ($)</th><th data-i18n="note">Catatan</th><th data-i18n="aksi">Aksi</th>
     </tr></thead><tbody id="tbody"></tbody></table>
   </div>
   <div style="text-align:center;margin:-6px 0 16px">
@@ -687,7 +736,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
 </div>
 
 <script>
-let DATA={trades:[],settings:{},metodes:[],pairs:[],akuns:[],kursLive:0};
+let DATA={trades:[],settings:{},metodes:[],pairs:[],akuns:[],kursLive:0,kursInfo:null,hargaLive:[]};
 let TOKEN=localStorage.getItem('kv_token')||'';
 
 // ---------- lapisan server: semua panggilan bawa token ----------
@@ -1252,7 +1301,40 @@ const TR={
   qrisTitle:['Scan QRIS untuk Membayar','Scan QRIS to Pay','扫码 QRIS 付款'],
   qrisNote:['Setelah membayar, kirim bukti ke admin melalui Chat Admin agar fitur dibuka.','After paying, send proof to the admin via Chat Admin so the feature can be unlocked.','付款后请通过“联系管理员”发送凭证以解锁功能。'],
   qrisNotSet:['QRIS belum diatur admin (Script Property QRIS).','QRIS is not configured by the admin yet (Script Property QRIS).','管理员尚未配置 QRIS（脚本属性 QRIS）。'],
-  qrisBroken:['Gambar QRIS gagal dimuat.','QRIS image failed to load.','QRIS 图片加载失败。']
+  qrisBroken:['Gambar QRIS gagal dimuat.','QRIS image failed to load.','QRIS 图片加载失败。'],
+  // --- fitur baru: chart live, ticker, tutup saldo, withdraw, download/upload jurnal ---
+  chart:['Chart','Chart','图表'],
+  liveChart:['Chart Live (TradingView)','Live Chart (TradingView)','实时图表 (TradingView)'],
+  timeframe:['Timeframe','Timeframe','周期'],
+  chartNote:['Data candlestick live dari TradingView — butuh koneksi internet. Geser/zoom dan tambah indikator langsung di chart.','Live candlestick data from TradingView — needs internet. Pan/zoom and add indicators right on the chart.','来自 TradingView 的实时K线数据——需要联网。可直接在图表上拖动/缩放并添加指标。'],
+  totalWd:['Total Withdraw ($)','Total Withdraw ($)','总出金 ($)'],
+  totalWdInfo:['Total withdraw pada filter ini: $ {n}','Total withdraw on this filter: $ {n}','当前筛选总出金：$ {n}'],
+  withdraw:['Withdraw ($)','Withdraw ($)','出金 ($)'],
+  withdrawNote:['Isi Withdraw ($) bila ada penarikan (WD) pada tanggal tersebut — tercatat di kolom Withdraw pada Jurnal dan ikut terhitung Total Withdraw di Dashboard.','Fill Withdraw ($) if there was a withdrawal (WD) on that date — recorded in the Journal Withdraw column and counted in Dashboard Total Withdraw.','如当日有出金(WD)请填写 — 会记录在日志的 Withdraw 列并计入仪表盘总出金。'],
+  drawdownCurveCmp:['Kurva Drawdown Compounding (%)','Compounding Drawdown Curve (%)','复利回撤曲线 (%)'],
+  ddWithComp:['Dengan compounding','With compounding','有复利'],
+  ddNoComp:['Tanpa compounding','Without compounding','无复利'],
+  ddSummaryLbl:['Max DD','Max DD','最大回撤'],
+  saldoHide:['Tutup Saldo','Hide Balance','隐藏余额'],
+  saldoShow:['Tampilkan Saldo','Show Balance','显示余额'],
+  saldoPwAsk:['Buat password untuk menutup saldo (min 4 karakter):','Create a password to hide balances (min 4 chars):','设置隐藏余额的密码（至少4位）：'],
+  saldoPwTitle:['Tampilkan Saldo','Show Balance','显示余额'],
+  saldoPwHint:['Masukkan password tutup saldo untuk menampilkan kembali.','Enter the hide-balance password to show balances again.','输入隐藏余额密码以重新显示。'],
+  saldoPwWrong:['Password salah — saldo tetap ditutup.','Wrong password — balance stays hidden.','密码错误——余额保持隐藏。'],
+  saldoPwNotSet:['Password tutup saldo belum diatur.','Hide-balance password is not set.','尚未设置隐藏余额密码。'],
+  saldoPwMin:['Password minimal 4 karakter.','Password must be at least 4 characters.','密码至少4位。'],
+  saldoHidden:['Saldo ditutup.','Balance hidden.','余额已隐藏。'],
+  saldoShown:['Saldo ditampilkan.','Balance shown.','余额已显示。'],
+  downloadCsv:['⬇ Download CSV','⬇ Download CSV','⬇ 下载 CSV'],
+  uploadData:['⬆ Upload Data','⬆ Upload Data','⬆ 上传数据'],
+  csvDownloaded:['{n} trade diunduh ke CSV.','{n} trades downloaded to CSV.','已下载 {n} 条交易到 CSV。'],
+  uploadBadFormat:['Format file tidak dikenali. Gunakan CSV hasil Download CSV atau CSV dengan header Tanggal,Pair,Metode,...','Unrecognized file format. Use a CSV from Download CSV or a CSV with header Tanggal,Pair,Metode,...','无法识别文件格式。请使用本应用导出的 CSV 或包含 Tanggal,Pair,Metode,... 表头的 CSV。'],
+  uploadEmpty:['Tidak ada baris data yang bisa diimpor.','No importable rows found.','没有可导入的数据行。'],
+  uploadConfirm:['Upload data jurnal','Upload journal data','上传日志数据'],
+  uploadConfirmN:['Akan menambahkan {n} trade ke Jurnal akun Anda. Lanjutkan?','{n} trades will be added to your Journal. Continue?','将向您的日志添加 {n} 条交易，继续？'],
+  uploading:['Mengunggah...','Uploading...','正在上传...'],
+  uploadProg:['Mengunggah... sisa {sisa}','Uploading... {sisa} left','正在上传... 剩余 {sisa}'],
+  uploadDone:['Upload selesai: {n} trade terakhir diproses.','Upload finished: last {n} processed.','上传完成：已处理最后 {n} 条。']
 };
 const LANG_INDEX={id:0,en:1,zh:2};
 let LANG=localStorage.getItem('kv_lang')||'id';
@@ -1556,6 +1638,7 @@ document.addEventListener('click',e=>{
 // tampilkan/sembunyikan tab sesuai fitur user
 let TANPA_UPGRADE=false;
 function punyaFitur(k){
+  if(k==='chart')return true; // tab Chart live selalu terbuka
   if(!DATA.fitur)return true;
   return DATA.fitur.indexOf(k)>=0;
 }
@@ -1613,6 +1696,7 @@ function showTab(k,simpan){
   if(k==='rekom')renderRekom();
   if(k==='set'){renderSettings();renderDaftar();}
   if(k==='cmp')renderCompounding();
+  if(k==='chart')muatChartTab(false);
   if(k==='profil')renderProfil();
 }
 
@@ -1849,7 +1933,9 @@ function renderCompounding(){
     .sort((a,b)=>(a.tanggal||'').localeCompare(b.tanggal||''));
   if(!list.length||!modal){
     out.innerHTML='<div class="note">'+t('noTradeData')+'</div>';
-    const {x,w,h}=hiDPI(c);x.clearRect(0,0,w,h);return;
+    const {x,w,h}=hiDPI(c);x.clearRect(0,0,w,h);
+    const cd=$('c-dd-cmp');if(cd){const g=hiDPI(cd);g.x.clearRect(0,0,g.w,g.h);}
+    return;
   }
   // PnL & R×risk% per periode (PnL% periode = Σ R × risk% metode — equity-based)
   const per={},perRR={};
@@ -1868,15 +1954,20 @@ function renderCompounding(){
   let sNo=modal,sYa=modal;
   const noArr=[modal],yaArr=[modal];
   // hitung semua dulu (grafik pakai semua periode), lalu tabel di-paginate
+  let pkNo=modal,pkYa=modal;const ddNo=[0],ddYa=[0];
   const full=keys.map(k=>{
     const rr=perRR[k]||0;
     const pNo=modal*rr;        // tanpa compounding: risk % selalu dihitung dari modal awal
     const pYa=sYa*rr;          // dengan compounding: risk % dari equity terbaru
     sNo+=pNo; sYa+=pYa;
+    pkNo=Math.max(pkNo,sNo);pkYa=Math.max(pkYa,sYa);
+    const dNo=pkNo>0?(sNo-pkNo)/pkNo*100:0, dYa=pkYa>0?(sYa-pkYa)/pkYa*100:0;
+    ddNo.push(dNo);ddYa.push(dYa);
     noArr.push(sNo);yaArr.push(sYa);
-    return{k,rr,pNo,pYa,sNo,sYa,d:sYa-sNo};
+    return{k,rr,pNo,pYa,sNo,sYa,d:sYa-sNo,ddNo:dNo,ddYa:dYa};
   });
   drawCmp(noArr,yaArr,keys);
+  drawDDCmp(ddNo,ddYa,keys,modal);
   // pagination
   const perPage=Number(($('cmp-per')||{}).value)||25;
   const pages=Math.max(1,Math.ceil(full.length/perPage));
@@ -1896,7 +1987,9 @@ function renderCompounding(){
       '<td>'+fmt(r.sNo)+'</td><td>'+fmt(r.sYa)+'</td><td class="'+(r.d>=0?'pos':'neg')+'">'+fmt(r.d)+'</td></tr>';
   });
   rows+='</tbody></table>';
-  out.innerHTML=rows;
+  // baris ringkasan: DD maksimum tiap skenario (sama dgn grafik DD di atas tabel)
+  const minDdNo=Math.min(0,...ddNo), minDdYa=Math.min(0,...ddYa);
+  out.innerHTML=rows+'<div class="note" style="margin-top:8px">'+t('ddSummaryLbl')+': '+t('withoutComp')+' <b style="color:#e6c37a">'+fmt(minDdNo,2)+'%</b> &nbsp;·&nbsp; '+t('withComp')+' <b style="color:#d1526a">'+fmt(minDdYa,2)+'%</b></div>';
 }
 let cmpPage=1;
 function cJump(n){cmpPage=n;renderCompounding();}
@@ -1934,13 +2027,47 @@ function drawCmp(noArr,yaArr,keys,cid,startLabel){
   x.strokeStyle='#e6c37a';x.beginPath();
   const pts=[];
   const lbl=i=>i===0?(startLabel||keys[0]):keys[i-1];
+  if(startLabel&&keys.length&&keys[0]===startLabel){x.textAlign='left';x.fillText(startLabel,L,h-6);}
   noArr.forEach((v,i)=>{const px=X(i),py=Y(v);pts.push({x:px,y:py,label:'<b>'+lbl(i)+'</b><br>'+t('withoutCompShort')+': $'+fmt(v)});i?x.lineTo(px,py):x.moveTo(px,py);});
   x.stroke();
   x.strokeStyle='#3fb984';x.beginPath();
   yaArr.forEach((v,i)=>{const px=X(i),py=Y(v);pts.push({x:px,y:py,label:'<b>'+lbl(i)+'</b><br>'+t('withCompShort')+': $'+fmt(v)});i?x.lineTo(px,py):x.moveTo(px,py);});
   x.stroke();
   chartTip(c,pts);
-  x.fillStyle='#cfeff5';x.font='bold 11px Georgia';x.textAlign='left';x.fillText(lbl(0),L,h-6);
+  x.fillStyle='#cfeff5';x.font='bold 11px Georgia';x.textAlign='left';
+  if(!(startLabel&&keys.length&&keys[0]===startLabel))x.fillText(lbl(0),L,h-6);
+  x.textAlign='right';x.fillText(keys[keys.length-1],w-10,h-6);
+}
+// --- grafik drawdown compounding (tab Compounding): kurva DD % tanpa vs dengan compounding ---
+function drawDDCmp(ddNo,ddYa,keys,modal){
+  const c=$('c-dd-cmp');if(!c)return;
+  const {x,w,h}=hiDPI(c);x.clearRect(0,0,w,h);
+  if(!ddNo||ddNo.length<2||!keys.length)return;
+  const minAll=Math.min(0,...ddNo,...ddYa);
+  const b=axisPad(minAll*1.1,0);
+  const mn=b.mn,mx=b.mx===b.mn?b.mn+1:b.mx;
+  x.font='bold 11px Georgia';
+  const L=gridLeft(x,mn,mx,v=>fmt(v,0)+'%');
+  const X=i=>L+i/(ddNo.length-1)*(w-L-14),Y=v=>h-24-(v-mn)/(mx-mn||1)*(h-44);
+  gridY(x,w,h,mn,mx,v=>fmt(v,0)+'%',L);
+  x.strokeStyle='rgba(201,164,92,.55)';x.setLineDash([4,4]);x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-10,Y(0));x.stroke();x.setLineDash([]);
+  // arsir area DD dengan compounding
+  x.fillStyle='rgba(209,82,106,.16)';x.beginPath();x.moveTo(X(0),Y(0));
+  ddYa.forEach((v,i)=>x.lineTo(X(i),Y(v)));
+  x.lineTo(X(ddYa.length-1),Y(0));x.closePath();x.fill();
+  x.lineWidth=2;
+  x.strokeStyle='#e6c37a';x.beginPath();
+  ddNo.forEach((v,i)=>{const px=X(i),py=Y(v);i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.stroke();
+  x.strokeStyle='#d1526a';x.beginPath();
+  const pts=[];
+  const lbl=i=>i===0?t('compStart'):keys[i-1];
+  ddYa.forEach((v,i)=>{const px=X(i),py=Y(v);
+    pts.push({x:px,y:py,label:'<b>'+lbl(i)+'</b><br>'+t('ddWithComp')+': '+fmt(v,2)+'%<br>'+t('ddNoComp')+': '+fmt(ddNo[i],2)+'%'});
+    i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.stroke();
+  chartTip(c,pts);
+  x.fillStyle='#cfeff5';x.font='bold 11px Georgia';x.textAlign='left';x.fillText(t('compStart'),L,h-6);
   x.textAlign='right';x.fillText(keys[keys.length-1],w-10,h-6);
 }
 
@@ -1982,6 +2109,9 @@ function renderDash(){
   set('s-ret',fmt(s.gain,1)+'%',s.gain>=0?'pos':'neg');
   set('s-n',s.n);
   set('s-gain',Math.round(s.gain)+'%',s.gain>=0?'pos':'neg');
+  const tang=DATA.trades.filter(inFilter).reduce((a,t)=>a+(Number(t.withdraw)||0),0);
+  set('s-wd',fmt(tang),tang>0?'neg':'');
+  tutupSaldoUI();
   drawSaldo(s.curve);drawDD(s.ddCurve,s.curve);drawDashCmp(DATA.trades.filter(inFilter),s.modalTotal);drawBulan();drawMetode();
   const tb=$('tb-metode');tb.innerHTML='';
   const agg={};DATA.trades.forEach(t=>{const c=compute(t);if(!c.count)return;
@@ -2315,9 +2445,35 @@ function hapusHariMetode(h,m){
   });
 }
 let jPage=1;
+// ---------- tutup saldo (privasi, seperti password: data saldo tetap asli, hanya tampilannya disamarkan) ----------
+let SALDO_TUTUP=false;
+function statusTutupSaldo(){return SALDO_TUTUP||localStorage.getItem('kv_tutup_saldo')==='1';}
+function toggleTutupSaldo(){
+  if(statusTutupSaldo()){
+    dlgPrompt('<b>'+t('saldoPwTitle')+'</b><br><span class="note" style="font-style:normal">'+t('saldoPwHint')+'</span>','••••••',v=>{
+      const pw=localStorage.getItem('kv_tutup_pw')||'';
+      if(!pw){msg(t('saldoPwNotSet'));return;}
+      if(v!==pw){msg(t('saldoPwWrong'));return;}
+      SALDO_TUTUP=false;localStorage.setItem('kv_tutup_saldo','0');renderDash();msg(t('saldoShown'));});
+  } else {
+    const pw=prompt(t('saldoPwAsk'));
+    if(pw===null)return;
+    if(String(pw).length<4){msg(t('saldoPwMin'));return;}
+    try{localStorage.setItem('kv_tutup_pw',String(pw));localStorage.setItem('kv_tutup_saldo','1');}catch(e){}
+    SALDO_TUTUP=true;renderDash();msg(t('saldoHidden'));
+  }
+}
+function tutupSaldoUI(){
+  const on=statusTutupSaldo();
+  ['s-saldo','s-saldo-rp','s-dd','s-ddrp','s-wd'].forEach(id=>{const e=$(id);if(e){e.classList.toggle('masked',on);if(on)e.textContent='••••••';}});
+  const b=$('btn-tutup-saldo');if(b)b.textContent=on?t('saldoShow'):t('saldoHide');
+}
 function renderJurnal(){
   let list=DATA.trades.filter(jFilter)
     .sort((a,b)=>(b.tanggal||'').localeCompare(a.tanggal||'')); // terbaru dulu
+  //Total withdraw pada data yang diarsipkan/filter-dibuang
+  const totWd=list.reduce((a,t)=>a+(Number(t.withdraw)||0),0);
+  const wid=$('j-tot-wd');if(wid)wid.textContent=tf('totalWdInfo',{n:fmt(totWd)});
   const per=Number($('j-per').value)||25;
   const pages=Math.max(1,Math.ceil(list.length/per));
   if(jPage<1)jPage=1; if(jPage>pages)jPage=pages;
@@ -2329,7 +2485,7 @@ function renderJurnal(){
   if($('j-pgnav2'))$('j-pgnav2').innerHTML=pnJ;
   renderWinrateHari();
   const tb=$('tbody');tb.innerHTML='';
-  if(!page.length){tb.innerHTML='<tr><td colspan="14" style="text-align:center;color:var(--dim);padding:24px">'+t('noData')+'</td></tr>';return;}
+  if(!page.length){tb.innerHTML='<tr><td colspan="15" style="text-align:center;color:var(--dim);padding:24px">'+t('noData')+'</td></tr>';return;}
   page.forEach(x=>{
     const c=compute(x);const tr=document.createElement('tr');tr.id='row-'+x.id;
     tr.innerHTML='<td>'+x.tanggal+'</td>'+
@@ -2341,6 +2497,7 @@ function renderJurnal(){
     '<td><span class="badge '+(x.status||'Open')+'">'+(x.status||'-')+'</span></td>'+
     '<td class="'+(c.r>0?'pos':c.r<0?'neg':'')+'">'+(c.count?fmt(c.r):'-')+'</td>'+
     '<td class="'+(c.pnl>0?'pos':c.pnl<0?'neg':'')+'">'+(c.count?fmt(c.pnl):'-')+'</td>'+
+    '<td class="'+((Number(x.withdraw)||0)>0?'neg':'')+'">'+((Number(x.withdraw)||0)>0?fmt(x.withdraw):'-')+'</td>'+
     '<td style="max-width:180px;font-size:.72rem;color:var(--dim)">'+(x.catatan||'-')+'</td>'+
     '<td style="white-space:nowrap">'+
       '<button class="btn sm" onclick="editRow('+x.id+')" style="margin-right:4px">'+t('edit')+'</button>'+
@@ -2367,6 +2524,7 @@ function editRow(id){
     '<td><select id="e-status">'+opt(['Open','TP','SL','BEP','TO'],row.status)+'</select></td>'+
     '<td><input id="e-rr" type="number" step="any" value="'+(row.rr||'')+'" style="width:50px"></td>'+
     '<td><input id="e-kurs" type="number" step="any" value="'+(row.kurs||'')+'" style="width:65px"></td>'+
+    '<td><input id="e-wd" type="number" step="any" value="'+(row.withdraw||'')+'" style="width:70px"></td>'+
     '<td><input id="e-catatan" value="'+(row.catatan||'')+'" style="width:100px"></td>'+
     '<td style="white-space:nowrap">'+
       '<button class="btn sm" onclick="simpanEdit('+id+')">'+t('save')+'</button> '+
@@ -2379,9 +2537,9 @@ function simpanEdit(id){
     tanggal:$('e-tgl').value,pair:$('e-pair').value,metode:$('e-metode').value,
     akun:$('e-akun').value,sumber:$('e-sumber').value,arah:$('e-arah').value,
     entry:+$('e-entry').value||0,exit:+$('e-exit').value||0,lot:+$('e-lot').value||0,
-    status:$('e-status').value,rr:+$('e-rr').value||row.rr,kurs:+$('e-kurs').value||0,catatan:$('e-catatan').value});
+    status:$('e-status').value,rr:+$('e-rr').value||row.rr,kurs:+$('e-kurs').value||0,withdraw:+$('e-wd').value||0,catatan:$('e-catatan').value});
   msg(t('saving'));
-  srv('updateTrade',[up],d=>{DATA=d;refreshMetodeUI();renderJurnal();renderDash();msg(t('saved'))});
+  srv('updateTrade',[up],d=>{DATA=d;refreshMetodeUI();renderJurnal();renderDash();renderCompounding();msg(t('saved'))});
 }
 function batalEdit(){renderJurnal();}
 
@@ -2676,7 +2834,7 @@ $('form').onsubmit=e=>{e.preventDefault();
   const trade={tanggal:g('f-tanggal'),pair:g('f-pair')||(m?m.pair:''),metode:g('f-metode'),
     akun:g('f-akun'),sumber:g('f-sumber'),arah:g('f-arah'),
     entry:+g('f-entry')||0,sl:+g('f-sl')||0,lot:+g('f-lot')||0,tp:+g('f-tp')||0,exit:+g('f-exit')||0,
-    status:g('f-status'),rr:+g('f-rr')||(m?m.rr:2),kurs:+g('f-kurs')||0,catatan:g('f-catatan')};
+    status:g('f-status'),rr:+g('f-rr')||(m?m.rr:2),kurs:+g('f-kurs')||0,withdraw:+g('f-withdraw')||0,catatan:g('f-catatan')};
   simpanInputTerakhir();
   msg(t('saving'));
   srv('addTrade',[trade],d=>{DATA=d;refreshMetodeUI();renderAll();msg(t('tradeSaved'));
@@ -2709,7 +2867,181 @@ function refreshMetodeUI(){
   renderCaraKerja();
 }
 
-function renderAll(){renderDash();renderJurnal();renderRekom();renderSettings();renderDaftar();renderCompounding();renderProfil();}
+function renderAll(){renderDash();renderJurnal();renderRekom();renderSettings();renderDaftar();renderCompounding();renderProfil();renderTicker();if($('tab-chart').classList.contains('active'))muatChartTab(false);}
+
+// ================== fitur tambahan: live ticker, tab Chart, tutup saldo, ekspor/impor ==================
+// --- 1) ticker berjalan di topbar: kurs USD/IDR + XAUUSD/XAGUSD live ---
+let TV={simbol:'OANDA:XAUUSD',loaded:false,terakhir:0};
+function muatTicker(ulang){
+  srv('getPasar',[],r=>{
+    if(r){
+      if(r.kurs){DATA.kursInfo=r.kurs;DATA.kursLive=Number(r.kurs.nilai)||DATA.kursLive||0;}
+      if(r.harga&&r.harga.length)DATA.hargaLive=r.harga;
+    }
+    renderTicker();
+  },()=>{renderTicker();});
+}
+function renderTicker(){
+  const box=$('tk-track');if(!box)return;
+  const ki=DATA.kursInfo, k=n=>fmt(n,0);
+  const segs=[];
+  if(ki&&ki.nilai){
+    const up=Number(ki.ubahPct)>=0;
+    segs.push('<span class="tk-item"><span class="tk-k">USD/IDR</span><span class="tk-v">Rp '+k(ki.nilai)+'</span> <span class="'+(up?'tk-up':'tk-down')+'">'+(up?'▲':'▼')+' '+fmt(Math.abs(ki.ubahPct||0),2)+'%</span>'+
+      (ki.tanggal?' <span class="tk-k" style="margin-left:8px">'+ki.tanggal+'</span>':'')+'</span>');
+  } else if(DATA.kursLive){
+    segs.push('<span class="tk-item"><span class="tk-k">USD/IDR</span><span class="tk-v">Rp '+k(DATA.kursLive)+'</span></span>');
+  }
+  (DATA.hargaLive||[]).forEach(h=>{
+    const ch=(h.changePct==null?null:Number(h.changePct)), up=(ch||0)>=0;
+    segs.push('<span class="tk-item"><span class="tk-k">'+esc(h.label||h.simbol)+'</span><span class="tk-v">'+k(h.harga)+'</span>'+
+      (ch==null?'':' <span class="'+(up?'tk-up':'tk-down')+'">'+(up?'▲':'▼')+' '+fmt(Math.abs(ch),2)+'%</span>')+'</span>');
+  });
+  if(!segs.length){box.innerHTML='';return;}
+  const sep='<span class="tk-k" style="color:var(--gold)">◆</span>';
+  const one=segs.join(sep);
+  box.innerHTML='<div class="tk-seg">'+one+'</div><div class="tk-seg">'+one+'</div>';
+}
+// --- 2) tab Chart live (embed TradingView) ---
+function tvDaftarSimbol(){
+  const base=(DATA.pairs&&DATA.pairs.length?DATA.pairs:['XAUUSD']).slice();
+  const peta=(p)=>{
+    const s=String(p).toUpperCase();
+    if(s.indexOf(':')>0)return s;
+    if(s==='XAUUSD')return 'OANDA:XAUUSD';
+    if(s==='XAGUSD')return 'OANDA:XAGUSD';
+    if(s==='EURUSD'||s==='GBPUSD'||s==='USDJPY')return 'OANDA:'+s;
+    if(s==='BTCUSD')return 'BINANCE:BTCUSDT';
+    if(s==='ETHUSD')return 'BINANCE:ETHUSDT';
+    if(s==='USOIL'||s==='WTIUSD')return 'TVC:USOIL';
+    if(s==='NAS100'||s==='US100')return 'OANDA:NAS100USD';
+    if(s==='US30')return 'OANDA:US30USD';
+    return s;
+  };
+  const out=[];base.forEach(p=>{const s=peta(p);if(out.indexOf(s)<0)out.push(s);});
+  ['OANDA:XAUUSD','OANDA:XAGUSD','OANDA:EURUSD','TVC:USOIL','BINANCE:BTCUSDT','OANDA:NAS100USD','OANDA:US30USD'].forEach(s=>{if(out.indexOf(s)<0)out.push(s);});
+  return out;
+}
+function muatChartTab(paksa){
+  const sel=$('tv-symbol');if(!sel)return;
+  const daftar=tvDaftarSimbol();
+  if(sel.dataset.sig!==daftar.join('|')){
+    sel.innerHTML=daftar.map(s=>'<option value="'+s+'">'+s.replace(':',' · ')+'</option>').join('');
+    sel.dataset.sig=daftar.join('|');
+    sel.value=daftar[0];
+  }
+  if(paksa!==true&&TV.loaded)return; // sudah dimuat (tidak reload tiap pindah tab)
+  TV.simbol=sel.value||daftar[0];
+  const iv=($('tv-interval')||{}).value||'60';
+  const box=$('tv-box');if(!box)return;
+  box.innerHTML='';
+  const w=document.createElement('div');
+  w.className='tradingview-widget-container';w.style.height='100%';
+  const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';inner.style.height='100%';
+  w.appendChild(inner);
+  const sc=document.createElement('script');
+  sc.async=true;sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.textContent=JSON.stringify({autosize:true,symbol:TV.simbol,interval:iv,timezone:'Asia/Jakarta',theme:'dark',style:'1',
+    locale:(LANG==='zh'?'zh_CN':LANG==='en'?'en':'id'),withdateranges:true,hide_side_toolbar:false,hide_top_toolbar:false,
+    allow_symbol_change:true,save_image:false,support_host:'https://kendoy.my.id'});
+  w.appendChild(sc);box.appendChild(w);
+  TV.loaded=true;
+}
+// --- 3) download & upload data jurnal ---
+function unduhJurnal(){
+  const list=DATA.trades.slice().sort((a,b)=>(a.tanggal||'').localeCompare(b.tanggal||''));
+  const head='Tanggal,Pair,Metode,Akun,Sumber,Arah,Entry,TP,SL,Exit,Lot,Status,RR,Kurs,Withdraw,Catatan,R,PnL';
+  const csv='\uFEFF'+head+'\n'+list.map(x=>{
+    const c=compute(x);
+    const b=[x.tanggal||'',x.pair||'',x.metode||'',x.akun||'',x.sumber||'',x.arah||'',
+      x.entry||0,x.tp||0,x.sl||0,x.exit||0,x.lot||0,x.status||'',x.rr||'',x.kurs||0,
+      Number(x.withdraw)||0,x.catatan||'',c.count?c.r:'',c.count?c.pnl:''
+    ].map(v=>{const s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');
+    return b;
+  }).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  const tgl=new Date().toISOString().slice(0,10);
+  a.href=URL.createObjectURL(blob);a.download='KENDOY_Jurnal_'+tgl+'.csv';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},200);
+  msg(tf('csvDownloaded',{n:list.length}));
+}
+function parseCsv(teks){
+  // parser CSV sederhana (mendukung tanda kutip & koma di dalam kutip, pemisah , atau ;)
+  teks=teks.replace(/^\uFEFF/,'');
+  const first=teks.split(/\r?\n/)[0]||'';
+  const sep=(first.split(';').length>first.split(',').length)?';':',';
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<teks.length;i++){
+    const ch=teks[i];
+    if(q){if(ch==='"'){if(teks[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}
+    else if(ch==='"')q=true;
+    else if(ch===sep){row.push(cur);cur='';}
+    else if(ch==='\n'||ch==='\r'){
+      if(ch==='\r'&&teks[i+1]==='\n')i++;
+      row.push(cur);cur='';
+      if(row.some(v=>String(v).trim()!==''))rows.push(row);
+      row=[];
+    } else cur+=ch;
+  }
+  if(cur!==''||row.length){row.push(cur);if(row.some(v=>String(v).trim()!==''))rows.push(row);}
+  return rows;
+}
+function uploadJurnal(ev){
+  const inp=ev.target;const f=inp.files&&inp.files[0];if(!f)return;
+  const info=$('imp-info');
+  const baca=new FileReader();
+  baca.onload=()=>{
+    try{
+      let data=[];
+      const txt=String(baca.result||'');
+      if(/\.json$/i.test(f.name)){
+        const j=JSON.parse(txt);
+        data=Array.isArray(j)?j:(j.trades||[]);
+      } else {
+        const rows=parseCsv(txt);
+        const norm=s=>String(s||'').toLowerCase().replace(/[^a-z]/g,'');
+        const hdr=rows[0].map(h=>norm(h));
+        const idx=(names)=>{for(const n of names){const i=hdr.indexOf(n);if(i>=0)return i;}return -1;};
+        const cT=idx(['tanggal','tgl','date']);
+        const hasHead=cT>=0&&(idx(['pair','metode','method'])>=0||idx(['status'])>=0);
+        if(!hasHead){info.textContent=t('uploadBadFormat');inp.value='';return;}
+        const ix={tgl:cT,pair:idx(['pair','simbol']),metode:idx(['metode','method']),akun:idx(['akun','account']),
+          sumber:idx(['sumber','source']),arah:idx(['arah','direction']),entry:idx(['entry']),tp:idx(['tp']),sl:idx(['sl']),
+          exit:idx(['exit']),lot:idx(['lot']),status:idx(['status']),rr:idx(['rr']),kurs:idx(['kurs','rate']),
+          withdraw:idx(['withdraw','wd','penarikan']),catatan:idx(['catatan','note','notes'])};
+        const ang=v=>{const n=parseFloat(String(v==null?'':v).replace(/[^0-9eE+\-.,]/g,''));return isNaN(n)?0:n;};
+        const tglNorm=v=>{
+          const s=String(v||'').trim();
+          if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+          const m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+          if(m)return m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0');
+          const d=new Date(s);return isNaN(d)?'':d.toISOString().slice(0,10);
+        };
+        rows.slice(1).forEach(r=>{
+          const get=i=>i>=0&&i<r.length?String(r[i]).trim():'';
+          const tgl=tglNorm(get(ix.tgl));if(!tgl)return;
+          data.push({tanggal:tgl,pair:get(ix.pair),metode:get(ix.metode)||'Import',akun:get(ix.akun)||'Cent',
+            sumber:(get(ix.sumber)||'BT').toUpperCase().slice(0,2)==='RL'?'RL':'BT',arah:(get(ix.arah)||'').toUpperCase(),
+            entry:ang(get(ix.entry)),tp:ang(get(ix.tp)),sl:ang(get(ix.sl)),exit:ang(get(ix.exit)),lot:ang(get(ix.lot)),
+            status:get(ix.status)||'Open',rr:ang(get(ix.rr))||2,kurs:ang(get(ix.kurs)),withdraw:ang(get(ix.withdraw)),
+            catatan:get(ix.catatan)});
+        });
+      }
+      if(!data.length){info.textContent=t('uploadEmpty');inp.value='';return;}
+      dlgConfirm('<b>'+t('uploadConfirm')+'</b><br><span class="note" style="font-style:normal">'+tf('uploadConfirmN',{n:data.length})+'</span>',()=>{
+        const satu=()=>{
+          if(!data.length){msg(tf('uploadDone',{n:0}));$('imp-info').textContent=tf('uploadDone',{n:0});renderAll();return;}
+          const t1=data.shift();srv('addTrade',[t1],d=>{DATA=d;$('imp-info').textContent=tf('uploadProg',{sisa:data.length});satu();},
+            e=>{msg(t('failPrefix')+e);renderAll();});
+        };
+        info.textContent=t('uploading');satu();
+      });
+    }catch(err){info.textContent=t('failPrefix')+(err&&err.message||err);}
+    inp.value='';
+  };
+  baca.readAsText(f);
+}
 
 function muatData(){
   srv('getData',[],d=>{
@@ -2725,10 +3057,12 @@ function muatData(){
     const tabAwal=localStorage.getItem('kv_tab')||'dash';
     const bolehAdmin=tabAwal!=='admin'||(DATA.user||{}).peran==='admin';
     showTab(bolehAdmin?tabAwal:'dash',false);
+    muatTicker();
     $('err').style.display='none';
     if(typeof chatTamuTutup==='function')chatTamuTutup();
     $('auth').classList.remove('show');$('layout').classList.add('show');
     renderBadgeChat();
+    if(!window._tkTimer)window._tkTimer=setInterval(()=>{if(TOKEN&&!document.hidden)muatTicker(true);},300000);
   },m=>{
     $('layout').classList.remove('show');$('auth').classList.add('show');
     $('auth-err').textContent=t('failPrefix')+m;
