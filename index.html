@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
 <base href="./">
@@ -276,9 +276,9 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
 #tv-box .tradingview-widget-container{height:100%}
 .stat .v.masked{letter-spacing:.12em;color:var(--dim)}
 @media(max-width:800px){#tb-ticker{display:none}}
-/* menu tab mobile (dropdown ala menu profil) */
-#tb-nav-btn{display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.04);border:1px solid transparent;border-radius:8px;width:36px;height:36px;color:var(--gold2);font-size:1.05rem;cursor:pointer;margin-left:auto;flex:0 0 auto}
-#tb-nav{display:none;position:fixed;top:52px;right:10px;width:min(280px,calc(100vw - 20px));max-height:70vh;overflow-y:auto;background:#101a2f;border:1px solid rgba(201,164,92,.35);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.6);padding:6px 0;z-index:270}
+/* menu tab mobile: tombol bulat di atas tombol chat (bukan di topbar) */
+#nav-fab{display:none;position:fixed;right:18px;bottom:82px;width:52px;height:52px;border-radius:50%;border:1px solid rgba(201,164,92,.45);background:#101a2f;color:var(--gold2);font-size:1.25rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:299;align-items:center;justify-content:center}
+#tb-nav{display:none;position:fixed;right:18px;bottom:145px;width:min(280px,calc(100vw - 20px));max-height:60vh;overflow-y:auto;background:#101a2f;border:1px solid rgba(201,164,92,.35);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.6);padding:6px 0;z-index:271}
 #tb-nav.show{display:block}
 #tb-nav button{display:block;width:100%;background:transparent;border:none;border-left:3px solid transparent;color:var(--txt);font-family:inherit;font-size:.82rem;letter-spacing:.1em;padding:11px 18px;text-align:left;text-transform:uppercase;cursor:pointer}
 #tb-nav button.active{color:var(--gold2);border-left-color:var(--gold);background:rgba(201,164,92,.08)}
@@ -286,7 +286,8 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
 #tb-nav button.locked::after{content:' 🔒';font-size:.62rem}
 @media(max-width:800px){
   #sidebar{display:none}
-  #tb-nav-btn{display:flex}
+  #nav-fab{display:flex;bottom:130px;right:14px;width:48px;height:48px}
+  #tb-nav{bottom:188px;right:14px}
   main{padding:16px 12px 32px}
   footer{padding:16px 16px 32px}
   #msg{bottom:20px}
@@ -358,7 +359,7 @@ body.tv-full-lock{overflow:hidden}
       <div class="pw-wrap"><input id="r-pass2" type="password" autocomplete="new-password" required><button type="button" class="pw-eye" onclick="togglePw('r-pass2',this)" aria-label="Tampilkan password" data-i18n-title="showPw" title="Tampilkan password"></button></div>
       <button class="btn" type="submit" style="margin-top:16px;width:100%" data-i18n="register">Daftar</button>
     </form>
-    <div class="app-ver" id="app-ver">v30-12</div>
+    <div class="app-ver" id="app-ver">v31-12</div>
   </div>
 </div>
 <button id="gchat-btn" onclick="chatTamuBuka()" title="Chat Admin" data-i18n-title="chatAdmin">💬</button>
@@ -385,11 +386,10 @@ body.tv-full-lock{overflow:hidden}
 
 <div id="layout">
 <div id="topbar">
-  <div id="tb-brand">
+  <div id="tb-brand" onclick="showTab('dash')" title="Dashboard" style="cursor:pointer">
     <div class="logo-k" role="img" aria-label="KENDOY"></div>
     <div class="rule"></div>
   </div>
-  <button id="tb-nav-btn" onclick="toggleNavMenu(event)" aria-label="Menu" title="Menu">☰</button>
   <div id="tb-ticker" aria-label="Pasar"><div class="tk-track" id="tk-track"></div></div>
   <div class="tb-lang">
     <button id="tb-lang-btn" onclick="toggleLangMenu(event)"><span class="flag id" id="tb-lang-flag"></span><span id="tb-lang-label">ID</span> ▾</button>
@@ -427,7 +427,7 @@ body.tv-full-lock{overflow:hidden}
   <div id="notif-list"></div>
 </div>
 <aside id="sidebar">
-  <div class="brand">
+  <div class="brand" onclick="showTab('dash')" title="Dashboard" style="cursor:pointer">
     <div class="logo-k" role="img" aria-label="KENDOY"></div>
     <div class="rule"></div>
   </div>
@@ -438,7 +438,7 @@ body.tv-full-lock{overflow:hidden}
     <button data-tab="jurnal" data-i18n="journal">Jurnal</button>
     <button data-tab="cmp" data-i18n="compounding">Compounding</button>
     <button data-tab="chart" data-i18n="chart">Chart</button>
-    <div class="app-ver" id="app-ver-side">v30-12</div>
+    <div class="app-ver" id="app-ver-side">v31-12</div>
   </div>
 </aside>
 <main>
@@ -546,19 +546,12 @@ body.tv-full-lock{overflow:hidden}
 <section id="tab-chart" class="tab">
   <div class="panel">
     <h3 data-i18n="liveChart">Chart Live (TradingView)</h3>
-    <div class="row" style="align-items:flex-end">
-      <div style="flex:0;min-width:150px"><label data-i18n="pair">Pair</label><select id="tv-symbol" onchange="muatChartTab(true)"></select></div>
-      <div style="flex:0;min-width:120px"><label data-i18n="timeframe">Timeframe</label>
-        <select id="tv-interval" onchange="muatChartTab(true)">
-          <option value="1">1m</option><option value="5">5m</option><option value="15">15m</option><option value="30">30m</option><option value="60" selected>1H</option><option value="240">4H</option><option value="D">1D</option><option value="W">1W</option>
-        </select></div>
-      <div class="note" style="flex:1;margin:0" data-i18n="chartNote">Data candlestick live dari TradingView — butuh koneksi internet. Geser/zoom dan tambah indikator langsung di chart.</div>
-    </div>
-    <div id="tv-box" style="margin-top:10px"></div>
+    <div class="note" style="margin:0 0 10px" data-i18n="chartNote">Data candlestick live dari TradingView — butuh koneksi internet. Geser/zoom dan tambah indikator langsung di chart.</div>
+    <div id="tv-box"></div>
     <div class="tv-bar">
       <button class="btn sm" id="btn-tv-full" onclick="toggleChartFull()">⛶ Fullscreen</button>
       <button class="btn sm" id="btn-tv-rotate" onclick="toggleChartOrient()">⟳ Putar</button>
-      <a class="btn sm" id="tv-open" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener" onclick="bukaTradingView(event)" data-i18n="chartPine">↗ Buka TradingView (Pine Script)</a>
+      <a class="btn sm" id="tv-open" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener" data-i18n="chartPine">↗ Buka TradingView (Pine Script)</a>
     </div>
   </div>
 </section>
@@ -753,10 +746,11 @@ body.tv-full-lock{overflow:hidden}
 </main>
 </div>
 
-<footer>KENDOY VAULT - PRIVATE LEDGER · v30-12</footer>
+<footer>KENDOY VAULT - PRIVATE LEDGER · v31-12</footer>
 <div id="msg"></div>
 
 <!-- CHAT ADMIN -->
+<button id="nav-fab" onclick="toggleNavMenu(event)" aria-label="Menu" title="Menu">☰</button>
 <button id="chat-btn" onclick="toggleChat()" title="Chat Admin" data-i18n-title="chatAdmin">💬<span class="dot" id="chat-dot">0</span></button>
 <div id="chat-panel">
   <div class="cp-head">
@@ -1355,7 +1349,7 @@ const TR={
   chart:['Chart','Chart','图表'],
   liveChart:['Chart Live (TradingView)','Live Chart (TradingView)','实时图表 (TradingView)'],
   timeframe:['Timeframe','Timeframe','周期'],
-  chartNote:['Chart live Vela by LuxAlgo (sumber data TradingView) — butuh koneksi internet. Pilih simbol/timeframe di bawah atau langsung di panel chart; tambah indikator & atur tampilan di dalam chart. Tombol Fullscreen dan Putar (HP) untuk layar lebih luas; tombol TradingView membuka chart untuk Pine Script.','Live Vela by LuxAlgo chart (TradingView data) — needs internet. Pick symbol/timeframe below or inside the chart; add indicators and customize right there. Use Fullscreen and Rotate (phone) for more space; the TradingView button opens a chart for Pine Script.','Vela by LuxAlgo 实时图表（TradingView 数据）——需要联网。可在下方或图表内选择品种/周期并添加指标。全屏和旋转（手机）按钮扩大视野；TradingView 按钮可打开图表使用 Pine Script。'],
+  chartNote:['Chart live penuh TradingView (advanced chart) - butuh koneksi internet. Cari simbol, pilih timeframe, tambah indikator, gambar, dan atur tampilan langsung di dalam chart. Tombol Fullscreen dan Putar (HP) untuk layar lebih luas; tombol TradingView membuka tab baru untuk Pine Script.','Full TradingView live chart (advanced chart) - needs internet. Search symbol, pick timeframe, add indicators, draw and customize right inside the chart. Use Fullscreen and Rotate (phone) for more space; the TradingView button opens a new tab for Pine Script.','TradingView 实时全功能图表（高级图表）— 需要联网。在图表内搜索品种、切换周期、添加指标、画线和自定义外观。全屏和旋转（手机）按钮扩大视野；TradingView 按钮打开新标签页使用 Pine Script。'],
   totalWd:['Total Withdraw ($)','Total Withdraw ($)','总出金 ($)'],
   totalWdInfo:['Total withdraw pada filter ini: $ {n}','Total withdraw on this filter: $ {n}','当前筛选总出金：$ {n}'],
   withdraw:['Withdraw ($)','Withdraw ($)','出金 ($)'],
@@ -1632,12 +1626,12 @@ function toggleAccMenu(ev){
 function closeAccMenu(){const m=$('tb-menu');if(m)m.classList.remove('show');}
 // ---------- profil ----------
 function bukaProfil(){showTab('profil');}
-function fiturNama(k){return k==='dash'?t('dashboard'):k==='rekom'?t('recommendation'):k==='input'?t('inputTrade'):k==='jurnal'?t('journal'):k==='cmp'?t('compounding'):k==='set'?t('settings'):k;}
+function fiturNama(k){return k==='dash'?t('dashboard'):k==='rekom'?t('recommendation'):k==='input'?t('inputTrade'):k==='jurnal'?t('journal'):k==='cmp'?t('compounding'):k==='chart'?t('chart'):k==='set'?t('settings'):k;}
 function renderProfil(){
   const out=$('prof-out');if(!out)return;
   const u=(DATA.user||{});
   const nama=(u.nama||u.username||'-');
-  const semua=Object.keys(ADMIN.fitur||{dash:1,rekom:1,input:1,jurnal:1,cmp:1,set:1});
+  const semua=Object.keys(ADMIN.fitur||{dash:1,rekom:1,input:1,jurnal:1,cmp:1,chart:1,set:1});
   const punya=DATA.fitur||semua;
   const chips=semua.map(k=>'<span class="fitur-chip'+(punya.indexOf(k)>=0?'':' lock')+'">'+fiturNama(k)+(punya.indexOf(k)>=0?'':' 🔒')+'</span>').join('');
   out.innerHTML=
@@ -1695,7 +1689,7 @@ document.addEventListener('click',e=>{
   if(acc&&!acc.contains(e.target))closeAccMenu();
 });
 document.addEventListener('click',e=>{
-  const nav=$('tb-nav');const btn=$('tb-nav-btn');
+  const nav=$('tb-nav');const btn=$('nav-fab');
   if(nav&&nav.classList.contains('show')&&!nav.contains(e.target)&&!(btn&&btn.contains(e.target)))closeNavMenu();
 });
 document.addEventListener('keydown',e=>{
@@ -1709,7 +1703,6 @@ document.addEventListener('keydown',e=>{
 // tampilkan/sembunyikan tab sesuai fitur user
 let TANPA_UPGRADE=false;
 function punyaFitur(k){
-  if(k==='chart')return true; // tab Chart live selalu terbuka
   if(!DATA.fitur)return true;
   return DATA.fitur.indexOf(k)>=0;
 }
@@ -1794,7 +1787,7 @@ function isiTargetNotif(){
 function tampilAdmin(){
   const fitur=ADMIN.fitur||{};
   const keys=Object.keys(fitur);
-  const fiturName=k=>(k==='dash'?t('dashboard'):k==='rekom'?t('recommendation'):k==='input'?t('inputTrade'):k==='jurnal'?t('journal'):k==='cmp'?t('compounding'):k==='set'?t('settings'):(fitur[k]||k));
+  const fiturName=k=>(k==='dash'?t('dashboard'):k==='rekom'?t('recommendation'):k==='input'?t('inputTrade'):k==='jurnal'?t('journal'):k==='cmp'?t('compounding'):k==='chart'?t('chart'):k==='set'?t('settings'):(fitur[k]||k));
   let h='<table><thead><tr><th>'+t('username')+'</th><th>'+t('name')+'</th><th>'+t('role')+'</th><th>'+t('statusCol')+'</th><th>'+t('fitur')+'</th><th>'+t('aksi')+'</th></tr></thead><tbody>';
   ADMIN.users.forEach(u=>{
     const cek=u.fitur.split(',');
@@ -2124,10 +2117,11 @@ function drawDDCmp(ddNo,ddYa,keys,modal){
   const minAll=Math.min(0,...ddNo,...ddYa);
   const b=axisPad(minAll*1.1,0);
   const mn=b.mn,mx=b.mx===b.mn?b.mn+1:b.mx;
+  const dP=_desimalStep(b.step);
   x.font='bold 11px Georgia';
-  const L=gridLeft(x,mn,mx,v=>fmt(v,0)+'%');
+  const L=gridLeft(x,mn,mx,v=>fmt(v,dP)+'%');
   const X=i=>L+i/(ddNo.length-1)*(w-L-14),Y=v=>h-24-(v-mn)/(mx-mn||1)*(h-44);
-  gridY(x,w,h,mn,mx,v=>fmt(v,0)+'%',L);
+  gridY(x,w,h,mn,mx,v=>fmt(v,dP)+'%',L);
   x.strokeStyle='rgba(201,164,92,.55)';x.setLineDash([4,4]);x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-10,Y(0));x.stroke();x.setLineDash([]);
   // arsir area DD dengan compounding
   x.fillStyle='rgba(209,82,106,.16)';x.beginPath();x.moveTo(X(0),Y(0));
@@ -2223,25 +2217,32 @@ function hiDPI(c){
   x.clearRect(0,0,w,h);
   return {x:x,w:w,h:h};
 }
-// angka sumbu cantik: 1/2/2.5/5 x 10^k (ala Excel)
+// angka sumbu cantik: 1/1.5/2/2.5/3/4/5/6/8 x 10^k (ala Excel, langkah lebih halus)
 function niceStep(raw){
   const p=Math.pow(10,Math.floor(Math.log10(raw)));
   const f=raw/p;
-  return (f<=1?1:f<=2?2:f<=5?5:10)*p;
+  return (f<=1?1:f<=1.5?1.5:f<=2?2:f<=2.5?2.5:f<=3?3:f<=4?4:f<=5?5:f<=6?6:f<=8?8:10)*p;
+}
+// berapa desimal yang perlu agar label langkah v+step tidak tampak sama
+function _desimalStep(step){
+  const s=Math.abs(Number(step)||0);
+  if(!(s>0))return 0;
+  const d=Math.ceil(-Math.log10(s));
+  return Math.max(0,Math.min(3,d));
 }
 // hitung margin kiri otomatis dari label terlebar
 function gridLeft(x,mn,mx,fmtFn){
   const step=niceStep((mx-mn)/8||1);
   let mw=0;
-  for(let v=Math.ceil(mn/step)*step;v<=mx+step*0.001;v+=step)
+  for(let v=Math.ceil(mn/step-1e-9)*step;v<=mx+step*0.001;v+=step)
     mw=Math.max(mw,x.measureText(fmtFn(v)).width);
   return Math.ceil(mw)+14;
 }
-// garis grid: ~8 garis termasuk 0 dan minus
+// garis grid: ~8-9 garis termasuk 0 dan minus
 function gridY(x,w,h,mn,mx,fmtFn,L){
   L=L||56;
   const step=niceStep((mx-mn)/8||1);
-  const v0=Math.ceil(mn/step)*step;
+  const v0=Math.ceil(mn/step-1e-9)*step;
   x.font='bold 11px Georgia';
   for(let v=v0;v<=mx+step*0.001;v+=step){
     const y=h-24-(v-mn)/(mx-mn||1)*(h-44);
@@ -2253,7 +2254,8 @@ function gridY(x,w,h,mn,mx,fmtFn,L){
 // batas sumbu dibulatkan ke kelipatan langkah (mis. max 104% -> garis terakhir 120%)
 function axisPad(mn,mx){
   const step=niceStep((mx-mn)/8||1);
-  return{mn:Math.floor((mn===0?0:mn)/step)*step-0,mx:Math.ceil(mx/step)*step,step};
+  const e=step*1e-6;
+  return{mn:Math.floor((mn===0?0:mn)/step+e)*step,mx:Math.ceil(mx/step-e)*step,step};
 }
 // tooltip hover ala Excel: titik terdekat -> label
 function chartTip(c,pts){
@@ -2285,11 +2287,12 @@ function drawSaldo(curve){
   const modal=curve[0];
   const pct=curve.map(v=>(v-modal)/modal*100);
   const b=axisPad(Math.min(0,...pct)*1.05,Math.max(0,...pct)*1.1);
-  const mn=b.mn,mx=b.mx;
+  const mn=b.mn,mx=b.mx===b.mn?b.mn+1:b.mx;
+  const dP=_desimalStep(b.step);
   x.font='bold 11px Georgia';
   const L=gridLeft(x,mn,mx,v=>fmt(v,0)+'%'); // margin kiri otomatis
   const X=i=>L+i/(pct.length-1)*(w-L-14),Y=v=>h-24-(v-mn)/(mx-mn||1)*(h-44);
-  gridY(x,w,h,mn,mx,v=>fmt(v,0)+'%',L);
+  gridY(x,w,h,mn,mx,v=>fmt(v,dP)+'%',L);
   x.strokeStyle='rgba(201,164,92,.4)';x.setLineDash([4,4]);x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-10,Y(0));x.stroke();x.setLineDash([]);
   x.strokeStyle='#3fb984';x.lineWidth=2;x.beginPath();
   const pts=[];
@@ -2307,10 +2310,11 @@ function drawDD(ddCurve,curve){
   const minDd=Math.min(0,...ddCurve);
   const b=axisPad(minDd*1.1,0);
   const mn=b.mn,mx=b.mx===b.mn?b.mn+1:b.mx;
+  const dP=_desimalStep(b.step);
   x.font='bold 11px Georgia';
   const L=gridLeft(x,mn,mx,v=>fmt(v,0)+'%');
   const X=i=>L+i/(ddCurve.length-1)*(w-L-14),Y=v=>h-24-(v-mn)/(mx-mn||1)*(h-44);
-  gridY(x,w,h,mn,mx,v=>fmt(v,0)+'%',L);
+  gridY(x,w,h,mn,mx,v=>fmt(v,dP)+'%',L);
   x.strokeStyle='rgba(201,164,92,.55)';x.setLineDash([4,4]);x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-10,Y(0));x.stroke();x.setLineDash([]);
   x.fillStyle='rgba(209,82,106,.22)';x.beginPath();x.moveTo(X(0),Y(0));
   ddCurve.forEach((v,i)=>x.lineTo(X(i),Y(v)));
@@ -2536,7 +2540,7 @@ function toggleTutupSaldo(){
 }
 function tutupSaldoUI(){
   const on=statusTutupSaldo();
-  ['s-saldo','s-saldo-rp','s-dd','s-ddrp','s-wd'].forEach(id=>{const e=$(id);if(e){e.classList.toggle('masked',on);if(on)e.textContent='••••••';}});
+  ['s-saldo','s-saldo-rp','s-dd','s-ddrp','s-wd','s-pnl','s-r'].forEach(id=>{const e=$(id);if(e){e.classList.toggle('masked',on);if(on)e.textContent='••••••';}});
   const b=$('btn-tutup-saldo');if(b){b.textContent=on?'🙈':'👁';b.title=on?t('saldoShow'):t('saldoHide');}
 }
 function renderJurnal(){
@@ -2562,8 +2566,8 @@ function renderJurnal(){
     if(x.status==='WD'){
       tr.innerHTML='<td>'+x.tanggal+'</td>'+
       '<td colspan="2"><span class="badge WD">'+t('withdrawTag')+'</span></td>'+
-      '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>'+
-      '<td class="neg" style="font-weight:bold">-'+(Number(x.withdraw)||0).toLocaleString(LANG==='id'?'id-ID':'en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td>'+
+      '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>'+
+      '<td class="neg" style="font-weight:bold">'+(Number(x.withdraw)||0).toLocaleString(LANG==='id'?'id-ID':'en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td>'+
       '<td style="max-width:180px;font-size:.72rem;color:var(--dim)">'+(x.catatan||'-')+'</td>'+
       '<td style="white-space:nowrap">'+
         '<button class="btn sm" onclick="editRow('+x.id+')" style="margin-right:4px">'+t('edit')+'</button>'+
@@ -2595,7 +2599,7 @@ function editRow(id){
   if(row.status==='WD'){
     tr.innerHTML='<td><input id="e-tgl" type="date" value="'+row.tanggal+'" style="width:125px"></td>'+
       '<td colspan="2"><span class="badge WD">'+t('withdrawTag')+'</span></td>'+
-      '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>'+
+      '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>'+
       '<td><input id="e-wd" type="number" step="any" value="'+(row.withdraw||'')+'" style="width:80px"></td>'+
       '<td><input id="e-catatan" value="'+(row.catatan||'')+'" style="width:110px"></td>'+
       '<td style="white-space:nowrap">'+
@@ -2982,22 +2986,8 @@ function refreshMetodeUI(){
 function renderAll(){renderDash();renderJurnal();renderRekom();renderSettings();renderDaftar();renderCompounding();renderProfil();renderTicker();if($('tab-chart').classList.contains('active'))muatChartTab(false);}
 
 // ================== fitur tambahan: live ticker, tab Chart, tutup saldo, ekspor/impor ==================
-// --- 1) ticker berjalan di topbar: kurs USD/IDR + XAUUSD/XAGUSD live ---
-let TV={simbol:'OANDA:XAUUSD',loaded:false,terakhir:0,sig:''};
-function tvVelaUrl(sym,iv){
-  const s=encodeURIComponent(sym||'OANDA:XAUUSD');
-  return 'https://vela.luxalgo.com/chart?symbol='+s+(iv?'&interval='+encodeURIComponent(iv):'');
-}
-function tvUpdateLink(){
-  const a=$('tv-open');if(!a)return;
-  a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(TV.simbol||'OANDA:XAUUSD');
-}
-function bukaTradingView(ev){
-  const sel=$('tv-symbol');
-  if(sel){TV.simbol=sel.value||TV.simbol;tvUpdateLink();}
-  const a=$('tv-open');
-  if(a&&ev&&ev.preventDefault){ev.preventDefault();window.open(a.href,'_blank','noopener');}
-}
+// --- 1) ticker berjalan di topbar: kurs USD/IDR + semua pasar live ---
+let TV={loaded:false};
 function toggleChartFull(){
   const b=$('tv-box');if(!b)return;
   const on=!b.classList.contains('full');
@@ -3071,42 +3061,23 @@ function renderTicker(){
   box.innerHTML='<div class="tk-seg">'+one+'</div><div class="tk-seg">'+one+'</div>';
 }
 // --- 2) tab Chart live (embed TradingView) ---
-function tvDaftarSimbol(){
-  const base=(DATA.pairs&&DATA.pairs.length?DATA.pairs:['XAUUSD']).slice();
-  const peta=(p)=>{
-    const s=String(p).toUpperCase();
-    if(s.indexOf(':')>0)return s;
-    if(s==='XAUUSD')return 'OANDA:XAUUSD';
-    if(s==='XAGUSD')return 'OANDA:XAGUSD';
-    if(s==='EURUSD'||s==='GBPUSD'||s==='USDJPY')return 'OANDA:'+s;
-    if(s==='BTCUSD')return 'BINANCE:BTCUSDT';
-    if(s==='ETHUSD')return 'BINANCE:ETHUSDT';
-    if(s==='USOIL'||s==='WTIUSD')return 'TVC:USOIL';
-    if(s==='NAS100'||s==='US100')return 'NASDAQ:NDX';
-    if(s==='US30')return 'OANDA:US30USD';
-    if(s==='SPX500'||s==='US500')return 'SP:SPX';
-    return s;
-  };
-  const out=[];base.forEach(p=>{const s=peta(p);if(out.indexOf(s)<0)out.push(s);});
-  ['OANDA:XAUUSD','OANDA:XAGUSD','OANDA:EURUSD','TVC:USOIL','BINANCE:BTCUSDT','SP:SPX','NASDAQ:NDX','OANDA:US30USD'].forEach(s=>{if(out.indexOf(s)<0)out.push(s);});
-  return out;
-}
+// --- 2) tab Chart live: embed penuh TradingView (advanced chart: cari simbol, timeframe, indikator, dll) ---
 function muatChartTab(paksa){
-  const sel=$('tv-symbol');if(!sel)return;
-  const daftar=tvDaftarSimbol();
-  if(sel.dataset.sig!==daftar.join('|')){
-    sel.innerHTML=daftar.map(s=>'<option value="'+s+'">'+s.replace(':',' · ')+'</option>').join('');
-    sel.dataset.sig=daftar.join('|');
-    sel.value=daftar[0];
-  }
-  TV.simbol=sel.value||daftar[0];
-  const iv=($('tv-interval')||{}).value||'60';
   const box=$('tv-box');if(!box)return;
-  tvUpdateLink();
-  const url=tvVelaUrl(TV.simbol,iv);
-  if(paksa!==true&&TV.loaded&&TV.sig===url)return; // sudah dimuat (tidak reload tiap pindah tab)
-  box.innerHTML='<iframe id="tv-frame" src="'+url+'" title="Vela by LuxAlgo" allow="fullscreen; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>';
-  TV.sig=url;
+  if(!paksa&&TV.loaded)return; // sudah dimuat (tidak reload tiap pindah tab)
+  box.innerHTML='';
+  const wrap=document.createElement('div');wrap.className='tradingview-widget-container';wrap.style.height='100%';
+  const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';inner.style.height='100%';
+  wrap.appendChild(inner);
+  const sc=document.createElement('script');
+  sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.async=true;
+  sc.innerHTML=JSON.stringify({autosize:true,symbol:'OANDA:XAUUSD',interval:'60',timezone:'Asia/Jakarta',
+    theme:'dark',style:'1',locale:(LANG==='zh'?'zh_CN':(LANG==='en'?'en':'id_ID')),
+    enable_publishing:false,allow_symbol_change:true,hide_side_toolbar:false,hide_top_toolbar:false,
+    withdateranges:true,details:true,calendar:false,support_host:'https://www.tradingview.com'});
+  wrap.appendChild(sc);
+  box.appendChild(wrap);
   TV.loaded=true;
 }
 // --- 3) download & upload data jurnal ---
@@ -3240,11 +3211,11 @@ if(TOKEN){muatData();}else{$('auth').classList.add('show');}
 // cek versi backend (appVer di Code.gs) — pastikan Code.gs sudah ter-deploy ulang
 function cekVersi(){
   apiCall('appVer',[],v=>{
-      const e=$('app-ver');if(e&&v==='v30-12')e.textContent='v30-12 ✓';
-      const s=$('app-ver-side');if(s&&v==='v30-12')s.textContent='v30-12';
+      const e=$('app-ver');if(e&&v==='v31-12')e.textContent='v31-12 ✓';
+      const s=$('app-ver-side');if(s&&v==='v31-12')s.textContent='v31-12';
   },()=>{
-      const e=$('app-ver');if(e){e.textContent='v30-12 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
-      const s=$('app-ver-side');if(s){s.textContent='v30-12 · server lama';s.style.color='var(--red)';}
+      const e=$('app-ver');if(e){e.textContent='v31-12 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
+      const s=$('app-ver-side');if(s){s.textContent='v31-12 · server lama';s.style.color='var(--red)';}
   });
 }
 cekVersi();
