@@ -389,7 +389,7 @@ body.tv-full-lock{overflow:hidden}
       <div class="pw-wrap"><input id="r-pass2" type="password" autocomplete="new-password" required><button type="button" class="pw-eye" onclick="togglePw('r-pass2',this)" aria-label="Tampilkan password" data-i18n-title="showPw" title="Tampilkan password"></button></div>
       <button class="btn" type="submit" style="margin-top:16px;width:100%" data-i18n="register">Daftar</button>
     </form>
-    <div class="app-ver" id="app-ver">v31-15</div>
+    <div class="app-ver" id="app-ver">v31-16</div>
   </div>
 </div>
 <button id="gchat-btn" onclick="chatTamuBuka()" title="Chat Admin" data-i18n-title="chatAdmin">💬</button>
@@ -471,7 +471,7 @@ body.tv-full-lock{overflow:hidden}
     <button data-tab="jurnal" data-i18n="journal">Jurnal</button>
     <button data-tab="cmp" data-i18n="compounding">Compounding</button>
     <button data-tab="chart" data-i18n="chart">Chart</button>
-    <div class="app-ver" id="app-ver-side">v31-15</div>
+    <div class="app-ver" id="app-ver-side">v31-16</div>
   </div>
 </aside>
 <main>
@@ -585,6 +585,7 @@ body.tv-full-lock{overflow:hidden}
       <button class="btn sm" id="btn-tv-full" onclick="toggleChartFull()">Fullscreen</button>
       <button class="btn sm" id="btn-tv-rotate" onclick="toggleChartOrient()">⟳ Putar</button>
       <button class="btn sm" type="button" id="tb-exit" onclick="toggleChartFull()">✕ Fullscreen</button>
+      <button class="btn sm" type="button" id="btn-tv-open" onclick="bukaTradingView()" data-i18n="openTV">Buka TradingView</button>
     </div>
   </div>
 </section>
@@ -637,6 +638,7 @@ body.tv-full-lock{overflow:hidden}
     <h3 data-i18n="withdrawEntry">Input Withdraw (Entri Terpisah)</h3>
     <div class="row" style="align-items:flex-end">
       <div style="flex:1;min-width:130px"><label data-i18n="date">Tanggal *</label><input type="date" id="w-tanggal"></div>
+      <div style="flex:1;min-width:120px"><label data-i18n="akun">Akun</label><select id="w-akun"></select></div>
       <div style="flex:1;min-width:130px"><label data-i18n="withdraw">Withdraw ($)</label><input type="number" step="any" id="w-nominal" placeholder="0"></div>
       <div style="flex:2;min-width:160px"><label data-i18n="note">Catatan</label><input id="w-catatan" placeholder="WD ke rekening / catatan lain"></div>
       <div style="flex:0"><button class="btn" type="button" onclick="simpanWithdraw()" data-i18n="saveWithdraw">Simpan Withdraw</button></div>
@@ -790,7 +792,7 @@ body.tv-full-lock{overflow:hidden}
 </main>
 </div>
 
-<footer>KENDOY VAULT - PRIVATE LEDGER · v31-15</footer>
+<footer>KENDOY VAULT - PRIVATE LEDGER · v31-16</footer>
 <div id="msg"></div>
 
 <!-- CHAT ADMIN -->
@@ -1021,6 +1023,9 @@ function chatTamuNomor(){
   return {ok:String(n[1])+digits};
 }
 let GUEST_CHAT={open:false,wa:'',nama:'',saved:false,timer:null,unread:0,pesan:[]};
+function chatTamuSimpan(){try{localStorage.setItem('kv_gchat',JSON.stringify({wa:GUEST_CHAT.wa,nama:GUEST_CHAT.nama}));}catch(e){}}
+function chatTamuPulih(){try{const s=JSON.parse(localStorage.getItem('kv_gchat')||'null');if(s&&s.wa&&String(s.wa).length>=8){GUEST_CHAT.wa=String(s.wa);GUEST_CHAT.nama=String(s.nama||('Tamu '+GUEST_CHAT.wa.slice(-4)));GUEST_CHAT.saved=true;}}catch(e){}}
+function chatTamuTimer(){if(!GUEST_CHAT.timer)GUEST_CHAT.timer=setInterval(()=>{if(GUEST_CHAT.open&&GUEST_CHAT.saved)muatChatTamu();},8000);}
 function chatTamuBuka(){
   GUEST_CHAT.open=!GUEST_CHAT.open;
   const p=$('gchat-panel');
@@ -1035,7 +1040,7 @@ function chatTamuBuka(){
       $('gchat-title').textContent=t('chatAdmin');
     }else{
       $('gchat-ident').style.display='none';
-      muatChatTamu();
+      muatChatTamu();chatTamuTimer();
     }
   }
 }
@@ -1050,11 +1055,12 @@ function chatTamuMulai(ev){
   const wa=cek.ok;
   const nama=$('gchat-nama').value.trim();
   GUEST_CHAT.wa=wa;GUEST_CHAT.nama=nama||('Tamu '+wa.slice(-4));GUEST_CHAT.saved=true;
+  chatTamuSimpan();
   $('gchat-err').textContent='';
   const k=$('gchat-nama');if(k)k.value=GUEST_CHAT.nama;
   $('gchat-ident').style.display='none';
   muatChatTamu();
-  if(!GUEST_CHAT.timer)GUEST_CHAT.timer=setInterval(()=>{if(GUEST_CHAT.open&&GUEST_CHAT.saved)muatChatTamu();},8000);
+  chatTamuTimer();
 }
 function muatChatTamu(){
   apiCall('chatTamuAmbil',[GUEST_CHAT.wa],r=>{
@@ -1432,7 +1438,8 @@ const TR={
   chart:['Chart','Chart','图表'],
   liveChart:['Chart Live (TradingView)','Live Chart (TradingView)','实时图表 (TradingView)'],
   timeframe:['Timeframe','Timeframe','周期'],
-  chartNote:['Chart live penuh TradingView (advanced chart) - butuh koneksi internet. Cari simbol, pilih timeframe, tambah indikator, gambar, dan atur tampilan langsung di dalam chart. Tombol Fullscreen dan Putar (HP) untuk layar lebih luas (ada tombol ✕ Keluar di pojok kanan atas); tombol Buka TradingView membuka situs TradingView di tab baru.','Full TradingView live chart (advanced chart) - needs internet. Search symbol, pick timeframe, add indicators, draw and customize right inside the chart. Use Fullscreen and Rotate (phone) for more space (a ✕ Exit button appears at the top right); the Open TradingView button opens the TradingView site in a new tab.','TradingView 实时全功能图表（高级图表）— 需要联网。在图表内搜索品种、切换周期、添加指标、画线和自定义外观。全屏和旋转（手机）按钮扩大视野（右上角有 ✕ 退出按钮）；打开 TradingView 按钮在新标签页打开 TradingView 网站。'],
+  chartNote:['Chart live TradingView (advanced chart) - butuh koneksi internet. Cari simbol, pilih timeframe, tambah indikator, gambar, dan atur tampilan langsung di dalam chart. PENTING: chart embed TIDAK bisa login akun TradingView (watchlist, layout tersimpan, dan indikator custom Pine / My scripts tidak tersedia di embed) - untuk memakai akun sendiri, klik Buka TradingView lalu login di situs TradingView (tab baru).','Full TradingView live chart (advanced chart) - needs internet. Search symbol, pick timeframe, add indicators, draw and customize right inside the chart. IMPORTANT: the embedded chart CANNOT log in to a TradingView account (watchlist, saved layouts and custom Pine / My scripts indicators are not available in the embed) - to use your own account, click Open TradingView and log in on the TradingView site (new tab).','TradingView 实时图表（高级图表）— 需要联网。可在图表内搜索品种、切换周期、添加指标、画线和自定义外观。重要：嵌入图表无法登录 TradingView 账户（自选列表、已保存布局和自定义 Pine / My scripts 指标不可用）——如需使用自己的账户，请点击“打开 TradingView”并在新标签页登录。'],
+  openTV:['Buka TradingView','Open TradingView','打开 TradingView'],
   totalWd:['Total Withdraw ($)','Total Withdraw ($)','总出金 ($)'],
   totalWdInfo:['Total withdraw pada filter ini: $ {n}','Total withdraw on this filter: $ {n}','当前筛选总出金：$ {n}'],
   withdraw:['Withdraw ($)','Withdraw ($)','出金 ($)'],
@@ -1474,7 +1481,7 @@ const TR={
   withdrawTag:['Withdraw','Withdraw','出金'],
   withdrawEntry:['Input Withdraw (Entri Terpisah)','Withdraw Entry (Separate)','出金录入（独立）'],
   saveWithdraw:['Simpan Withdraw','Save Withdraw','保存出金'],
-  withdrawNote2:['Entri Withdraw berdiri sendiri: hanya tanggal, nilai Withdraw, dan catatan — tidak mengisi kolom pair/metode/sumber di Jurnal.','Withdraw entries stand alone: only date, Withdraw amount and note — no pair/method/source columns in the Journal.','出金为独立条目：仅记录日期、出金金额和备注——不填写日志中的交易对/方法/来源列。'],
+  withdrawNote2:['Pilih akun lalu isi nominal Withdraw — nilai Withdraw langsung MENGURANGI saldo akun tersebut (termasuk equity mode compounding / basis lot di Input) pada tanggal itu, dan tercatat di kolom Withdraw Jurnal. Entri lama tanpa akun dihitung mengurangi akun Standar.','Pick an account, then enter the Withdraw amount — it directly REDUCES that account balance (including running equity for compounding / lot sizing) on that date, and is recorded in the Journal Withdraw column. Old entries without an account are charged to the Standar account.','选择账户后填写出金金额——会在当天直接扣减该账户余额（包括复利/手数计算的滚动净值），并记录到日志的出金列。未填账户的旧记录按 Standar 账户扣减。'],
   withdrawNeed:['Isi nominal Withdraw lebih dari 0.','Enter a Withdraw amount greater than 0.','请输入大于0的出金金额。'],
   trashTitle:['Data Terhapus (bisa dipulihkan)','Deleted Data (restorable)','已删除数据（可恢复）'],
   trashNote:['Data Jurnal yang Anda hapus masih bisa dipulihkan sendiri maksimal 7 hari. Lewat 7 hari, data hilang dari akun Anda dan hanya bisa dipulihkan lewat admin (admin menyimpan maks. 15 hari kerja sejak dihapus).','Journal data you deleted can still be restored by yourself for up to 7 days. After 7 days it disappears from your account and can only be restored via admin (admin keeps it for max. 15 working days from deletion).','您删除的交易日志可在7天内自行恢复。超过7天后数据将从您的账号消失，只能通过管理员恢复（管理员自删除起最多保留15个工作日）。'],
@@ -2011,9 +2018,10 @@ function modalAkun(akun){
 // --- lot otomatis: risk$ / (jarak SL x kontrak akun), dibulatkan ke bawah 0.01 (sama dgn Excel) ---
 function equityComp(akun){
   const mod=modalAkun(akun);
-  let pnl=0;
-  DATA.trades.forEach(t=>{if((t.akun||'Standar')===akun&&t.status!=='TO'&&t.status!=='Open')pnl+=compute(t).pnl;});
-  return mod+pnl;
+  let pnl=0,wd=0;
+  DATA.trades.forEach(t=>{if((t.akun||'Standar')===akun&&t.status!=='TO'&&t.status!=='Open')pnl+=compute(t).pnl;
+    if((t.akun||'Standar')===akun)wd+=Number(t.withdraw)||0;});
+  return mod+pnl-wd;
 }
 function hitungLot(){
   const entry=Number($('f-entry').value),sl=Number($('f-sl').value);
@@ -2281,19 +2289,26 @@ function stats(list){
   const hasCen=Number(DATA.settings['Modal Cent (USD)'])>0;
   const akuns=[...(hasStd?['Standar']:[]),...(hasCen?['Cent']:[])];
   const modalTotal=akuns.length?akuns.reduce((s,a)=>s+modalAkun(a),0):Number(DATA.settings['Modal Awal (USD)'])||0;
-  let pnl=0,r=0,wins=0,n=0,gp=0,gl=0;
+  let pnl=0,r=0,wins=0,n=0,gp=0,gl=0,wdTotal=0;
   const byDay={};
+  const wdByDay={};
   const byAkun={};
-  list.forEach(t=>{const c=compute(t);if(!c.count)return;
+  const wdByAkun={};
+  list.forEach(t=>{
+    const a=t.akun||'Standar';
+    const w=Number(t.withdraw)||0;
+    if(w>0){wdTotal+=w;wdByAkun[a]=(wdByAkun[a]||0)+w;const kw=t.tanggal||'zzz';wdByDay[kw]=(wdByDay[kw]||0)+w;}
+    const c=compute(t);if(!c.count)return;
     n++;pnl+=c.pnl;r+=c.r;
     if(c.r>0){wins++;gp+=c.pnl}else if(c.r<0)gl+=Math.abs(c.pnl);
-    byAkun[t.akun||'Standar']=(byAkun[t.akun||'Standar']||0)+c.pnl;
+    byAkun[a]=(byAkun[a]||0)+c.pnl;
     const k=t.tanggal||'zzz';byDay[k]=(byDay[k]||0)+c.pnl;});
-  const saldo=akuns.length?akuns.reduce((s,a)=>s+modalAkun(a)+(byAkun[a]||0),0):modalTotal+pnl;
+  const saldo=akuns.length?akuns.reduce((s,a)=>s+modalAkun(a)+(byAkun[a]||0)-(wdByAkun[a]||0),0):modalTotal+pnl-wdTotal;
   let eq=modalTotal,peak=modalTotal,dd=0;const curve=[modalTotal];const ddCurve=[0];
-  Object.keys(byDay).sort().forEach(k=>{eq+=byDay[k];peak=Math.max(peak,eq);dd=Math.min(dd,eq-peak);curve.push(eq);
+  const allDays=[...new Set([...Object.keys(byDay),...Object.keys(wdByDay)])].sort();
+  allDays.forEach(k=>{eq+=byDay[k]||0;peak=Math.max(peak,eq);dd=Math.min(dd,eq-peak);curve.push(eq-(wdByDay[k]||0));
     ddCurve.push(peak>0?(eq-peak)/peak*100:0);});
-  return{n,pnl,r,wr:n?wins/n:0,pf:gl>0?gp/gl:(gp>0?99:0),ddAbs:Math.abs(dd),
+  return{n,pnl,r,wr:n?wins/n:0,pf:gl>0?gp/gl:(gp>0?99:0),ddAbs:Math.abs(dd),wdTotal,
     ddPct:peak>0?Math.abs(dd)/peak*100:0,saldo,modalTotal,gain:modalTotal>0?pnl/modalTotal*100:0,curve,ddCurve};
 }
 
@@ -2313,7 +2328,7 @@ function renderDash(){
   set('s-ret',fmt(s.gain,1)+'%',s.gain>=0?'pos':'neg');
   set('s-n',s.n);
   set('s-gain',Math.round(s.gain)+'%',s.gain>=0?'pos':'neg');
-  const tang=DATA.trades.filter(inFilter).reduce((a,t)=>a+(Number(t.withdraw)||0),0);
+  const tang=s.wdTotal;
   set('s-wd',fmt(tang),tang>0?'neg':'');
   tutupSaldoUI();
   drawSaldo(s.curve);drawDD(s.ddCurve,s.curve);drawDashCmp(DATA.trades.filter(inFilter),s.modalTotal);drawBulan();drawMetode();
@@ -2699,7 +2714,7 @@ function renderJurnal(){
     if(x.status==='WD'){
       tr.innerHTML='<td>'+x.tanggal+'</td>'+
       '<td colspan="2"><span class="badge WD">'+t('withdrawTag')+'</span></td>'+
-      '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>'+
+      '<td>'+(x.akun||'Standar')+'</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>'+
       '<td class="neg" style="font-weight:bold">'+(Number(x.withdraw)||0).toLocaleString(LANG==='id'?'id-ID':'en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td>'+
       '<td style="max-width:180px;font-size:.72rem;color:var(--dim)">'+(x.catatan||'-')+'</td>'+
       '<td style="white-space:nowrap">'+
@@ -2757,9 +2772,10 @@ function editRow(id){
   const row=DATA.trades.find(x=>x.id===id);if(!row)return;
   const tr=$('row-'+id);tr.classList.add('edit-row');
   if(row.status==='WD'){
+    const akOpts=(DATA.akuns.length?DATA.akuns:['Cent','Standar']).map(a=>'<option'+(a===(row.akun||'Standar')?' selected':'')+'>'+a+'</option>').join('');
     tr.innerHTML='<td><input id="e-tgl" type="date" value="'+row.tanggal+'" style="width:125px"></td>'+
       '<td colspan="2"><span class="badge WD">'+t('withdrawTag')+'</span></td>'+
-      '<td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>'+
+      '<td><select id="e-akun">'+akOpts+'</select></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>'+
       '<td><input id="e-wd" type="number" step="any" value="'+(row.withdraw||'')+'" style="width:80px"></td>'+
       '<td><input id="e-catatan" value="'+(row.catatan||'')+'" style="width:110px"></td>'+
       '<td style="white-space:nowrap">'+
@@ -2793,10 +2809,10 @@ function editRow(id){
 function simpanEdit(id){
   const row=DATA.trades.find(x=>x.id===id);if(!row)return;
   if(row.status==='WD'){
-    const upWd=Object.assign({},row,{id:id,tanggal:$('e-tgl').value,withdraw:+$('e-wd').value||0,catatan:$('e-catatan').value,
-      pair:'',metode:'Withdraw',akun:'',sumber:'',arah:'',entry:0,tp:0,sl:0,exit:0,lot:0,status:'WD'});
+    const upWd=Object.assign({},row,{id:id,tanggal:$('e-tgl').value,akun:($('e-akun')&&$('e-akun').value)||row.akun||'',withdraw:+$('e-wd').value||0,catatan:$('e-catatan').value,
+      pair:'',metode:'Withdraw',sumber:'',arah:'',entry:0,tp:0,sl:0,exit:0,lot:0,status:'WD'});
     msg(t('saving'));
-    srv('updateTrade',[upWd],d=>{DATA=d;renderJurnal();renderDash();msg(t('saved'))});
+    srv('updateTrade',[upWd],d=>{DATA=d;renderJurnal();renderDash();renderCompounding();msg(t('saved'))});
     return;
   }
   const up=Object.assign({},row,{id:id,
@@ -3110,11 +3126,23 @@ function simpanWithdraw(){
   const tgl=$('w-tanggal').value, nom=+$('w-nominal').value||0, cat=$('w-catatan').value||'';
   if(!tgl){msg(t('dateReq'));return;}
   if(nom<=0){msg(t('withdrawNeed'));return;}
-  const wd={tanggal:tgl,pair:'',metode:'Withdraw',akun:'',sumber:'',arah:'',
+  const wAk=$('w-akun');const akun=(wAk&&wAk.value)||'Standar';
+  const wd={tanggal:tgl,pair:'',metode:'Withdraw',akun:akun,sumber:'',arah:'',
     entry:0,tp:0,sl:0,exit:0,lot:0,status:'WD',rr:0,kurs:0,withdraw:nom,catatan:cat};
   msg(t('saving'));
   srv('addTrade',[wd],d=>{DATA=d;renderAll();msg(t('tradeSaved'));
     $('w-nominal').value='';$('w-catatan').value='';},e=>{msg(t('failPrefix')+e);});
+}
+function isiAkunWithdraw(){
+  const sel=$('w-akun');if(!sel)return;
+  const cur=sel.value;
+  const arr=DATA&&DATA.akuns&&DATA.akuns.length?DATA.akuns:['Cent','Standar'];
+  const sig=arr.join('|')+'#'+LANG;
+  if(sel.dataset.sig!==sig){
+    sel.innerHTML=arr.map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('');
+    sel.dataset.sig=sig;
+    if(cur&&arr.indexOf(cur)>=0)sel.value=cur;
+  }
 }
 
 // --- isi dropdown & filter ---
@@ -3134,6 +3162,7 @@ function refreshMetodeUI(){
   $('f-akun').innerHTML=(DATA.akuns.length?DATA.akuns:['Cent','Standar']).map(a=>'<option'+(a==='Cent'?' selected':'')+'>'+a+'</option>').join('');
   if(pPair&&[...$('f-pair').options].some(o=>o.value===pPair))$('f-pair').value=pPair;
   if(pAkun&&[...$('f-akun').options].some(o=>o.value===pAkun))$('f-akun').value=pAkun;
+  isiAkunWithdraw();
   // filter tahun/bulan/hari
   const years=[...new Set(DATA.trades.map(t=>(t.tanggal||'').slice(0,4)))].filter(Boolean).sort();
   const curY=$('flt-tahun').value;
@@ -3256,6 +3285,10 @@ function muatChartTab(paksa){
   box.appendChild(wrap);
   pastikanTombolKeluarChart();
   TV.loaded=true;
+}
+// Buka TradingView di tab baru — login akun TradingView (watchlist, layout tersimpan, indikator Pine) hanya bisa di situs aslinya
+function bukaTradingView(){
+  try{window.open('https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD','_blank','noopener');}catch(e){}
 }
 // --- 3) download & upload data jurnal ---
 function unduhJurnal(){
@@ -3404,15 +3437,16 @@ function initBahasa(){
   terapkanBahasa();
 }
 initBahasa();
+chatTamuPulih();
 if(TOKEN){muatData();}else{$('auth').classList.add('show');}
 // cek versi backend (appVer di Code.gs) — pastikan Code.gs sudah ter-deploy ulang
 function cekVersi(){
   apiCall('appVer',[],v=>{
-      const e=$('app-ver');if(e&&v==='v31-15')e.textContent='v31-15 ✓';
-      const s=$('app-ver-side');if(s&&v==='v31-15')s.textContent='v31-15';
+      const e=$('app-ver');if(e&&v==='v31-16')e.textContent='v31-16 ✓';
+      const s=$('app-ver-side');if(s&&v==='v31-16')s.textContent='v31-16';
   },()=>{
-      const e=$('app-ver');if(e){e.textContent='v31-15 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
-      const s=$('app-ver-side');if(s){s.textContent='v31-15 · server lama';s.style.color='var(--red)';}
+      const e=$('app-ver');if(e){e.textContent='v31-16 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
+      const s=$('app-ver-side');if(s){s.textContent='v31-16 · server lama';s.style.color='var(--red)';}
   });
 }
 cekVersi();
