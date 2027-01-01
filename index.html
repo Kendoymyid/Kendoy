@@ -162,6 +162,11 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
 #tb-menu button.out{color:#e0647c}
 #tb-menu button.out .ic{color:#e0647c}
 #layout{padding-top:52px;padding-left:210px}
+/* logo KENDOY menyambung dari sidebar sampai topbar (area kiri atas, tanpa garis pemisah) */
+#sidebar{top:0;padding:60px 0 26px}
+#sidebar .brand{position:absolute;top:0;left:0;width:100%;height:52px;margin:0;justify-content:center;padding-top:2px;background:var(--navy);z-index:2}
+#sidebar .brand .logo-k{width:118px;height:44px}
+#sidebar .brand .rule{display:none}
 #layout footer{padding-left:210px}
 /* tab terkunci */
 #menu button.locked{opacity:.45}
@@ -276,14 +281,19 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
 #tv-box iframe{width:100%;height:100%}
 #tv-box .tradingview-widget-container{height:100%}
 .stat .v.masked{letter-spacing:.12em;color:var(--dim)}
+@media(min-width:801px){
+  #topbar{left:210px;right:0}
+}
+/* HP: ticker pasar sebaris di topbar (di sebelah kanan logo), seperti mode web */
 @media(max-width:800px){
-  #topbar{flex-wrap:wrap;height:auto;row-gap:0;padding:0 12px}
-  #tb-brand{height:52px;justify-content:center}
-  #tb-ticker{order:10;flex:0 0 100%;height:24px;margin:0;border-top:1px solid var(--line)}
-  #tb-ticker .tk-track{animation-duration:80s;font-size:.64rem;gap:22px}
-  #tb-ticker .tk-seg{gap:22px}
-  #layout{padding-top:76px}
-  #notif-panel{top:80px}
+  #topbar{flex-wrap:nowrap;height:52px;row-gap:0;gap:8px;padding:0 10px;left:0}
+  #tb-brand{height:auto;justify-content:center;flex:0 0 auto}
+  #tb-brand .logo-k{width:76px;height:31px}
+  #tb-ticker{order:0;flex:1 1 auto;min-width:0;height:52px;margin:0;border-top:none}
+  #tb-ticker .tk-track{animation-duration:80s;font-size:.62rem;gap:18px}
+  #tb-ticker .tk-seg{gap:18px}
+  #layout{padding-top:52px}
+  #notif-panel{top:56px}
 }
 /* menu tab mobile: tombol bulat di atas tombol chat (bukan di topbar) */
 #nav-fab{display:none;position:fixed;right:18px;bottom:82px;width:52px;height:52px;border-radius:50%;border:1px solid rgba(201,164,92,.45);background:#101a2f;color:var(--gold2);font-size:1.25rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:299;align-items:center;justify-content:center}
@@ -324,8 +334,9 @@ body.tv-full-lock{overflow:hidden}
 .harian-cell .v.neg{color:var(--red)}
 @media(max-width:800px){.harian-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* tombol keluar fullscreen chart */
-#tv-exit{display:none;position:absolute;top:10px;right:10px;z-index:10001;align-items:center;gap:6px;background:rgba(13,21,38,.94);border:1px solid var(--gold);color:var(--gold2);font-family:inherit;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;cursor:pointer;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.5);line-height:1.2;white-space:nowrap}
-#tv-box.full #tv-exit,#tv-box.landscape #tv-exit{display:inline-flex}
+#tb-exit{display:none;position:fixed;top:10px;right:10px;z-index:10001;align-items:center;gap:6px;background:rgba(13,21,38,.94);border:1px solid var(--gold);color:var(--gold2);font-family:inherit;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;cursor:pointer;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.5);line-height:1.2;white-space:nowrap}
+#tv-box.full ~ .tv-bar #tb-exit{display:inline-flex}
+#tv-box.landscape ~ .tv-bar #tb-exit{display:none}
 </style>
 </head>
 <body>
@@ -378,7 +389,7 @@ body.tv-full-lock{overflow:hidden}
       <div class="pw-wrap"><input id="r-pass2" type="password" autocomplete="new-password" required><button type="button" class="pw-eye" onclick="togglePw('r-pass2',this)" aria-label="Tampilkan password" data-i18n-title="showPw" title="Tampilkan password"></button></div>
       <button class="btn" type="submit" style="margin-top:16px;width:100%" data-i18n="register">Daftar</button>
     </form>
-    <div class="app-ver" id="app-ver">v31-13</div>
+    <div class="app-ver" id="app-ver">v31-14</div>
   </div>
 </div>
 <button id="gchat-btn" onclick="chatTamuBuka()" title="Chat Admin" data-i18n-title="chatAdmin">💬</button>
@@ -457,7 +468,7 @@ body.tv-full-lock{overflow:hidden}
     <button data-tab="jurnal" data-i18n="journal">Jurnal</button>
     <button data-tab="cmp" data-i18n="compounding">Compounding</button>
     <button data-tab="chart" data-i18n="chart">Chart</button>
-    <div class="app-ver" id="app-ver-side">v31-13</div>
+    <div class="app-ver" id="app-ver-side">v31-14</div>
   </div>
 </aside>
 <main>
@@ -568,9 +579,9 @@ body.tv-full-lock{overflow:hidden}
     <div class="note" style="margin:0 0 10px" data-i18n="chartNote">Data candlestick live dari TradingView — butuh koneksi internet. Geser/zoom dan tambah indikator langsung di chart.</div>
     <div id="tv-box"></div>
     <div class="tv-bar">
-      <button class="btn sm" id="btn-tv-full" onclick="toggleChartFull()">⛶ Fullscreen</button>
+      <button class="btn sm" id="btn-tv-full" onclick="toggleChartFull()">Fullscreen</button>
       <button class="btn sm" id="btn-tv-rotate" onclick="toggleChartOrient()">⟳ Putar</button>
-      <a class="btn sm" id="tv-open" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener" data-i18n="chartPine">↗ Buka TradingView</a>
+      <button class="btn sm" type="button" id="tb-exit" onclick="toggleChartFull()">✕ Fullscreen</button>
     </div>
   </div>
 </section>
@@ -656,6 +667,7 @@ body.tv-full-lock{overflow:hidden}
       <div style="flex:0 0 auto"><button class="btn sm" onclick="$('file-import').click()" data-i18n="uploadData">⬆ Upload Data</button><input type="file" id="file-import" accept=".csv,.json" style="display:none" onchange="uploadJurnal(event)"></div>
       <div class="note" id="imp-info" style="flex:1;margin:0"></div>
     </div>
+    <div class="note" data-i18n="csvHint" style="margin:0 0 8px"></div>
     <div class="note" id="j-tot-wd" style="margin:-2px 0 8px"></div>
     <div class="note" data-i18n="filterNote">Saring dulu dengan filter, lalu hapus massal (ada konfirmasi dua langkah).</div>
   </div>
@@ -775,7 +787,7 @@ body.tv-full-lock{overflow:hidden}
 </main>
 </div>
 
-<footer>KENDOY VAULT - PRIVATE LEDGER · v31-13</footer>
+<footer>KENDOY VAULT - PRIVATE LEDGER · v31-14</footer>
 <div id="msg"></div>
 
 <!-- CHAT ADMIN -->
@@ -809,6 +821,8 @@ body.tv-full-lock{overflow:hidden}
 <script>
 let DATA={trades:[],settings:{},metodes:[],pairs:[],akuns:[],kursLive:0,kursInfo:null,hargaLive:[]};
 let TOKEN=localStorage.getItem('kv_token')||'';
+// token bisa berubah dari tab lain (login/logout di tab lain): sinkronkan
+window.addEventListener('storage',ev=>{if(ev.key==='kv_token'&&ev.newValue!==TOKEN){TOKEN=ev.newValue||'';if(TOKEN)muatData();else keluarSesi('');}});
 
 // ---------- lapisan server: semua panggilan bawa token ----------
 const API_URL='https://script.google.com/macros/s/AKfycbz8rgkXEqjhxaH3lfqB6YB0tt1sJZWSwfLYvVmvL61ix99EcxgwUD2aV9nVaEB-NaYQeA/exec';
@@ -1407,12 +1421,14 @@ const TR={
   uploading:['Mengunggah...','Uploading...','正在上传...'],
   uploadProg:['Mengunggah... sisa {sisa}','Uploading... {sisa} left','正在上传... 剩余 {sisa}'],
   uploadDone:['Upload selesai: {n} trade terakhir diproses.','Upload finished: last {n} processed.','上传完成：已处理最后 {n} 条。'],
-  chartFull:['⛶ Fullscreen','⛶ Fullscreen','⛶ 全屏'],
+  chartFull:['Fullscreen','Fullscreen','全屏'],
   chartRotate:['⟳ Putar (HP)','⟳ Rotate (phone)','⟳ 旋转 (手机)'],
   chartRotateOn:['Mode horizontal (putar layar).','Landscape mode.','横屏模式。'],
   chartRotateOff:['Mode portrait.','Portrait mode.','竖屏模式。'],
   chartPine:['↗ Buka TradingView','↗ Open TradingView','↗ 打开 TradingView'],
   chartExit:['✕ Keluar Fullscreen (Esc)','✕ Exit Fullscreen (Esc)','✕ 退出全屏 (Esc)'],
+  csvHint:['Di Excel: Data → From Text/CSV → pilih file ini → delimiter Comma (,) → Load. Simpan ulang sebagai CSV (koma) lalu Upload Data.','In Excel: Data → From Text/CSV → pick this file → delimiter Comma (,) → Load. Save as CSV (comma) then Upload Data.','在 Excel 中：数据 → 从文本/CSV → 选择此文件 → 分隔符选逗号 (,) → 加载。另存为 CSV（逗号）后再上传。'],
+  csvLocked:['File sedang dibuka di aplikasi lain. Tutup dulu lalu coba simpan lagi.','The file is open in another app. Close it and try saving again.','文件正被其他程序打开。请关闭后重试。'],
   csvSaved:['CSV tersimpan: {n} trade.','CSV saved: {n} trades.','CSV 已保存：{n} 条交易。'],
   csvCancel:['Batal menyimpan.','Save cancelled.','已取消保存。'],
   withdrawTag:['Withdraw','Withdraw','出金'],
@@ -3096,9 +3112,8 @@ function renderAll(){renderDash();renderJurnal();renderRekom();renderSettings();
 // --- 1) ticker berjalan di topbar: kurs USD/IDR + semua pasar live ---
 let TV={loaded:false};
 function pastikanTombolKeluarChart(){
-  const b=$('tv-box');if(!b)return;
-  let x=$('tv-exit');
-  if(!x){x=document.createElement('button');x.id='tv-exit';x.type='button';x.onclick=ev=>{if(ev&&ev.stopPropagation)ev.stopPropagation();toggleChartFull();};b.appendChild(x);}
+  // tombol keluar fullscreen tunggal (#tb-exit di .tv-bar); tidak ada tombol tambahan di dalam #tv-box
+  const x=$('tb-exit');if(!x)return;
   x.textContent=t('chartExit');
 }
 function toggleChartFull(){
@@ -3112,7 +3127,7 @@ function toggleChartFull(){
     if(on){if(b.requestFullscreen&&!document.fullscreenElement){const pr=b.requestFullscreen();if(pr&&pr.catch)pr.catch(()=>{});}}
     else if(document.fullscreenElement&&(document.fullscreenElement===b||b.contains(document.fullscreenElement))){const pr2=document.exitFullscreen();if(pr2&&pr2.catch)pr2.catch(()=>{});}
   }catch(e){}
-  const btn=$('btn-tv-full');if(btn)btn.textContent=(on?'✕ ':'⛶ ')+t('chartFull');
+  const btn=$('btn-tv-full');if(btn)btn.textContent=(on?'✕ ':'')+t('chartFull');
 }
 document.addEventListener('fullscreenchange',()=>{
   if(document.fullscreenElement)return;
@@ -3205,13 +3220,16 @@ function muatChartTab(paksa){
 // --- 3) download & upload data jurnal ---
 function unduhJurnal(){
   const list=DATA.trades.slice().sort((a,b)=>(a.tanggal||'').localeCompare(b.tanggal||''));
-  const head='Tanggal,Pair,Metode,Akun,Sumber,Arah,Entry,TP,SL,Exit,Lot,Status,RR,Kurs,Withdraw,Catatan,R,PnL';
-  const csv='\uFEFF'+head+'\n'+list.map(x=>{
+  const head=['Tanggal','Pair','Metode','Akun','Sumber','Arah','Entry','TP','SL','Exit','Lot','Status','RR','Kurs','Withdraw','Catatan','R','PnL'];
+  // Pemisah ';' untuk locale Indonesia (Excel/Google Sheets ID memakai koma sebagai desimal sehingga CSV koma masuk 1 kolom)
+  const idLoc=LANG==='id'||/^id/i.test(String(navigator.language||''));
+  const sp=idLoc?';':',';
+  const csv='\uFEFF'+head.join(sp)+'\n'+list.map(x=>{
     const c=compute(x);
     const b=[x.tanggal||'',x.pair||'',x.metode||'',x.akun||'',x.sumber||'',x.arah||'',
       x.entry||0,x.tp||0,x.sl||0,x.exit||0,x.lot||0,x.status||'',x.rr||'',x.kurs||0,
       Number(x.withdraw)||0,x.catatan||'',c.count?c.r:'',c.count?c.pnl:''
-    ].map(v=>{const s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');
+    ].map(v=>{const s=String(v==null?'':v);const q=/["\n\r]/.test(s)||s.indexOf(sp)>=0;return q?'"'+s.replace(/"/g,'""')+'"':s;}).join(sp);
     return b;
   }).join('\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
@@ -3224,6 +3242,7 @@ function unduhJurnal(){
         .then(async h=>{const w=await h.createWritable();await w.write(blob);await w.close();msg(tf('csvSaved',{n:list.length}));})
         .catch(err=>{
           if(err&&err.name==='AbortError'){msg(t('csvCancel'));return;}
+          if(err&&(err.name==='NoModificationAllowedError'||err.name==='InvalidStateError'||err.name==='NotAllowedError')){msg(t('csvLocked'));return;}
           unduhJurnalFallback(blob,nama);msg(tf('csvDownloaded',{n:list.length}));
         });
       return;
@@ -3349,11 +3368,11 @@ if(TOKEN){muatData();}else{$('auth').classList.add('show');}
 // cek versi backend (appVer di Code.gs) — pastikan Code.gs sudah ter-deploy ulang
 function cekVersi(){
   apiCall('appVer',[],v=>{
-      const e=$('app-ver');if(e&&v==='v31-13')e.textContent='v31-13 ✓';
-      const s=$('app-ver-side');if(s&&v==='v31-13')s.textContent='v31-13';
+      const e=$('app-ver');if(e&&v==='v31-14')e.textContent='v31-14 ✓';
+      const s=$('app-ver-side');if(s&&v==='v31-14')s.textContent='v31-14';
   },()=>{
-      const e=$('app-ver');if(e){e.textContent='v31-13 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
-      const s=$('app-ver-side');if(s){s.textContent='v31-13 · server lama';s.style.color='var(--red)';}
+      const e=$('app-ver');if(e){e.textContent='v31-14 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
+      const s=$('app-ver-side');if(s){s.textContent='v31-14 · server lama';s.style.color='var(--red)';}
   });
 }
 cekVersi();
