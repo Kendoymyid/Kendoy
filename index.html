@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <base href="./">
@@ -58,17 +58,17 @@ label{display:block;font-size:.6rem;letter-spacing:.18em;color:var(--dim);text-t
 input,select,textarea{width:100%;background:var(--navy2);border:1px solid var(--line);color:var(--txt);padding:9px 10px;font-family:inherit;font-size:.85rem;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.btn{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:9px 22px;font-family:inherit;font-size:.76rem;letter-spacing:.2em;cursor:pointer;text-transform:uppercase;transition:.2s}
+.btn{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:9px 22px;font-family:inherit;font-size:.76rem;letter-spacing:.2em;line-height:1.35;white-space:nowrap;cursor:pointer;text-transform:uppercase;transition:.2s;flex:0 0 auto}
 .btn:hover{background:rgba(201,164,92,.12)}
 .btn.danger{border-color:var(--red);color:var(--red)}.btn.danger:hover{background:rgba(209,82,106,.12)}
-.btn.sm{padding:3px 10px;font-size:.6rem;letter-spacing:.08em}
+.btn.sm{padding:5px 12px;font-size:.64rem;letter-spacing:.06em;line-height:1.3;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .note{font-size:.74rem;color:var(--dim);font-style:italic;margin-top:8px}
 .charttip{position:absolute;display:none;pointer-events:none;background:#0d1b33;color:#e8e6df;border:1px solid #c9a45c;border-radius:4px;padding:5px 9px;font-size:.72rem;font-family:inherit;line-height:1.45;z-index:50;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #cmp-out th,#cmp-out td{text-align:center}
 .best{background:rgba(63,185,132,.1);border:1px solid rgba(63,185,132,.4);padding:5px 11px}
 .edit-row{background:rgba(201,164,92,.07)!important}
 .edit-row input,.edit-row select{padding:5px 6px;font-size:.78rem}
-footer{text-align:center;padding:16px 16px 16px 226px;color:var(--dim);font-size:.66rem;letter-spacing:.3em;border-top:1px solid var(--line)}
+footer{text-align:center;padding:16px;padding-left:210px;color:var(--dim);font-size:.66rem;letter-spacing:.3em;border-top:1px solid var(--line)}
 #msg{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy2);border:1px solid var(--gold);color:var(--gold2);padding:10px 24px;font-size:.74rem;letter-spacing:.18em;z-index:99}
 /* dialog kustom KENDOY — pengganti confirm/prompt bawaan browser */
 #dlg-bg{display:none;position:fixed;inset:0;background:rgba(2,6,14,.75);z-index:1000;align-items:center;justify-content:center}
@@ -162,6 +162,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
 #tb-menu button.out{color:#e0647c}
 #tb-menu button.out .ic{color:#e0647c}
 #layout{padding-top:52px;padding-left:210px}
+#layout footer{padding-left:210px}
 /* tab terkunci */
 #menu button.locked{opacity:.45}
 #menu button.locked::after{content:' 🔒';font-size:.62rem}
@@ -254,7 +255,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
   #topbar{gap:10px;padding:0 12px}
   #tb-brand .logo-k{width:92px;height:37px}
   #tb-brand .rule{margin-top:2px}
-  footer{padding:16px 16px 78px}
+  footer{padding-bottom:78px;padding-left:16px}
   #msg{bottom:72px}
   #chat-btn,#gchat-btn{bottom:72px;right:14px;width:48px;height:48px}
   #chat-panel,#gchat-panel{right:8px;left:8px;width:auto;bottom:16px;height:70vh;max-height:calc(100vh - 90px)}
@@ -262,7 +263,7 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
 }
 /* ticker pasar live di topbar */
 #tb-ticker{flex:1;min-width:0;overflow:hidden;margin-right:auto;height:52px;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
-#tb-ticker .tk-track{display:inline-flex;white-space:nowrap;gap:36px;animation:tkScroll 40s linear infinite;font-size:.74rem;letter-spacing:.04em;color:var(--txt)}
+#tb-ticker .tk-track{display:inline-flex;white-space:nowrap;gap:36px;animation:tkScroll 100s linear infinite;font-size:.74rem;letter-spacing:.04em;color:var(--txt)}
 #tb-ticker:hover .tk-track{animation-play-state:paused}
 #tb-ticker .tk-seg{display:inline-flex;gap:36px;align-items:center}
 #tb-ticker .tk-item{display:inline-flex;align-items:center;white-space:nowrap}
@@ -275,7 +276,15 @@ canvas{width:100%;background:var(--navy2);border:1px solid var(--line)}
 #tv-box iframe{width:100%;height:100%}
 #tv-box .tradingview-widget-container{height:100%}
 .stat .v.masked{letter-spacing:.12em;color:var(--dim)}
-@media(max-width:800px){#tb-ticker{display:none}}
+@media(max-width:800px){
+  #topbar{flex-wrap:wrap;height:auto;row-gap:0;padding:0 12px}
+  #tb-brand{height:52px;justify-content:center}
+  #tb-ticker{order:10;flex:0 0 100%;height:24px;margin:0;border-top:1px solid var(--line)}
+  #tb-ticker .tk-track{animation-duration:80s;font-size:.64rem;gap:22px}
+  #tb-ticker .tk-seg{gap:22px}
+  #layout{padding-top:76px}
+  #notif-panel{top:80px}
+}
 /* menu tab mobile: tombol bulat di atas tombol chat (bukan di topbar) */
 #nav-fab{display:none;position:fixed;right:18px;bottom:82px;width:52px;height:52px;border-radius:50%;border:1px solid rgba(201,164,92,.45);background:#101a2f;color:var(--gold2);font-size:1.25rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:299;align-items:center;justify-content:center}
 #tb-nav{display:none;position:fixed;right:18px;bottom:145px;width:min(280px,calc(100vw - 20px));max-height:60vh;overflow-y:auto;background:#101a2f;border:1px solid rgba(201,164,92,.35);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.6);padding:6px 0;z-index:271}
@@ -307,6 +316,16 @@ body.tv-full-lock{overflow:hidden}
   #tv-box.landscape{position:fixed;z-index:9998;width:100vh;height:100vw;left:50vw;top:50vh;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center;max-height:none;min-height:0;border:none;background:#000}
   body.tv-land-lock{overflow:hidden}
 }
+/* statistik harian 4 kolom */
+.harian-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.harian-cell{border:1px solid var(--line);background:var(--navy2);padding:10px 12px;min-width:0}
+.harian-cell .k{font-size:.58rem;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;line-height:1.35;min-height:2.5em}
+.harian-cell .v{font-size:.95rem;color:var(--gold2);margin-top:4px;word-break:break-word}
+.harian-cell .v.neg{color:var(--red)}
+@media(max-width:800px){.harian-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* tombol keluar fullscreen chart */
+#tv-exit{display:none;position:absolute;top:10px;right:10px;z-index:10001;align-items:center;gap:6px;background:rgba(13,21,38,.94);border:1px solid var(--gold);color:var(--gold2);font-family:inherit;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;cursor:pointer;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.5);line-height:1.2;white-space:nowrap}
+#tv-box.full #tv-exit,#tv-box.landscape #tv-exit{display:inline-flex}
 </style>
 </head>
 <body>
@@ -359,7 +378,7 @@ body.tv-full-lock{overflow:hidden}
       <div class="pw-wrap"><input id="r-pass2" type="password" autocomplete="new-password" required><button type="button" class="pw-eye" onclick="togglePw('r-pass2',this)" aria-label="Tampilkan password" data-i18n-title="showPw" title="Tampilkan password"></button></div>
       <button class="btn" type="submit" style="margin-top:16px;width:100%" data-i18n="register">Daftar</button>
     </form>
-    <div class="app-ver" id="app-ver">v31-12</div>
+    <div class="app-ver" id="app-ver">v31-13</div>
   </div>
 </div>
 <button id="gchat-btn" onclick="chatTamuBuka()" title="Chat Admin" data-i18n-title="chatAdmin">💬</button>
@@ -372,7 +391,7 @@ body.tv-full-lock{overflow:hidden}
   </div>
   <div id="gchat-ident">
     <label data-i18n="chatGuestName">Nama Anda</label><input id="gchat-nama" autocomplete="name">
-    <label style="margin-top:10px" data-i18n="chatGuestWa">Nomor Telegram</label>
+    <label style="margin-top:10px" data-i18n="chatGuestWa">Nomor WhatsApp</label>
     <input id="gchat-wa" type="tel" placeholder="081234567890" data-i18n-ph="waHint" autocomplete="tel" required>
     <div id="gchat-err" class="auth-err" style="margin-top:8px"></div>
     <button type="button" class="btn" style="margin-top:12px;width:100%" onclick="chatTamuMulai(event)" data-i18n="chatGuestStart">Mulai Chat</button>
@@ -438,7 +457,7 @@ body.tv-full-lock{overflow:hidden}
     <button data-tab="jurnal" data-i18n="journal">Jurnal</button>
     <button data-tab="cmp" data-i18n="compounding">Compounding</button>
     <button data-tab="chart" data-i18n="chart">Chart</button>
-    <div class="app-ver" id="app-ver-side">v31-12</div>
+    <div class="app-ver" id="app-ver-side">v31-13</div>
   </div>
 </aside>
 <main>
@@ -551,7 +570,7 @@ body.tv-full-lock{overflow:hidden}
     <div class="tv-bar">
       <button class="btn sm" id="btn-tv-full" onclick="toggleChartFull()">⛶ Fullscreen</button>
       <button class="btn sm" id="btn-tv-rotate" onclick="toggleChartOrient()">⟳ Putar</button>
-      <a class="btn sm" id="tv-open" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener" data-i18n="chartPine">↗ Buka TradingView (Pine Script)</a>
+      <a class="btn sm" id="tv-open" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD" target="_blank" rel="noopener" data-i18n="chartPine">↗ Buka TradingView</a>
     </div>
   </div>
 </section>
@@ -622,9 +641,9 @@ body.tv-full-lock{overflow:hidden}
         <select id="j-flt-sumber" onchange="renderJurnal()">
           <option value="" data-i18n="all">Semua</option><option value="BT" data-i18n="backtest">Backtest</option><option value="RL" data-i18n="real">Real</option>
         </select></div>
-      <div style="flex:1;min-width:120px"><label data-i18n="day">Hari</label>
-        <select id="j-flt-hari" onchange="renderJurnal()">
-          <option value="" data-i18n="all">Semua</option><option value="1" data-i18n="d1">Senin</option><option value="2" data-i18n="d2">Selasa</option><option value="3" data-i18n="d3">Rabu</option><option value="4" data-i18n="d4">Kamis</option><option value="5" data-i18n="d5">Jumat</option><option value="6" data-i18n="d6">Sabtu</option><option value="0" data-i18n="d0">Minggu</option>
+      <div style="flex:1;min-width:120px"><label data-i18n="month">Bulan</label>
+        <select id="j-flt-bulan" onchange="renderJurnal()">
+          <option value="" data-i18n="all">Semua</option>
         </select></div>
       <div style="flex:0"><button class="btn danger" onclick="hapusMassal()" data-i18n="deleteShown">Hapus yang Tampil</button></div>
     </div>
@@ -633,8 +652,8 @@ body.tv-full-lock{overflow:hidden}
         <select id="j-per" onchange="jPage=1;renderJurnal()"><option>10</option><option selected>25</option><option>50</option></select></div>
     </div>
     <div class="row" style="align-items:flex-end;margin-bottom:6px">
-      <div style="flex:0;min-width:0"><button class="btn sm" onclick="unduhJurnal()" data-i18n="downloadCsv">⬇ Download CSV</button></div>
-      <div style="flex:0;min-width:0"><button class="btn sm" onclick="$('file-import').click()" data-i18n="uploadData">⬆ Upload Data</button><input type="file" id="file-import" accept=".csv,.json" style="display:none" onchange="uploadJurnal(event)"></div>
+      <div style="flex:0 0 auto"><button class="btn sm" onclick="unduhJurnal()" data-i18n="downloadCsv">⬇ Download CSV</button></div>
+      <div style="flex:0 0 auto"><button class="btn sm" onclick="$('file-import').click()" data-i18n="uploadData">⬆ Upload Data</button><input type="file" id="file-import" accept=".csv,.json" style="display:none" onchange="uploadJurnal(event)"></div>
       <div class="note" id="imp-info" style="flex:1;margin:0"></div>
     </div>
     <div class="note" id="j-tot-wd" style="margin:-2px 0 8px"></div>
@@ -656,6 +675,11 @@ body.tv-full-lock{overflow:hidden}
     <span class="note" id="j-pageinfo2" style="margin:0 12px;display:inline-block"></span>
     <span id="j-pgnav2" style="display:inline-block;margin-right:8px"></span>
     <button class="btn sm" onclick="jPage++;renderJurnal()" data-i18n="next">Berikut ›</button>
+  </div>
+  <div class="panel">
+    <h3 data-i18n="trashTitle">Data Terhapus (bisa dipulihkan)</h3>
+    <div class="note" style="margin:0 0 10px" data-i18n="trashNote">Data Jurnal yang Anda hapus tetap bisa dipulihkan sendiri maksimal 7 hari.</div>
+    <div class="tblwrap"><div id="trash-out"></div></div>
   </div>
 </section>
 
@@ -734,6 +758,11 @@ body.tv-full-lock{overflow:hidden}
     <div class="tblwrap"><div id="admin-out" data-i18n="loading">Memuat...</div></div>
   </div>
   <div class="panel">
+    <h3 data-i18n="adminTrashTitle">Data Terhapus Pengguna (pulihkan maks. 15 hari kerja)</h3>
+    <div class="note" style="margin:0 0 10px" data-i18n="adminTrashNote">Data Jurnal yang dihapus pengguna — admin bisa memulihkan maksimal 15 hari kerja sejak dihapus.</div>
+    <div class="tblwrap"><div id="admin-trash-out" data-i18n="loading">Memuat...</div></div>
+  </div>
+  <div class="panel">
     <h3 data-i18n="sendNotif">Kirim Notifikasi ke Pengguna</h3>
     <div class="nf-form">
       <div><label data-i18n="message">Pesan</label><input id="nf-pesan" placeholder="Tulis pengumuman untuk pengguna..." maxlength="500" data-i18n-ph="messagePlaceholder"></div>
@@ -746,7 +775,7 @@ body.tv-full-lock{overflow:hidden}
 </main>
 </div>
 
-<footer>KENDOY VAULT - PRIVATE LEDGER · v31-12</footer>
+<footer>KENDOY VAULT - PRIVATE LEDGER · v31-13</footer>
 <div id="msg"></div>
 
 <!-- CHAT ADMIN -->
@@ -893,7 +922,7 @@ function doLogin(ev){
   $('auth-err').textContent=t('checking');
   const selesai=r=>{TOKEN=r.token;localStorage.setItem('kv_token',TOKEN);$('auth-err').textContent='';muatData();};
   const gagal=e=>{$('auth-err').textContent=(e&&e.message)||String(e);};
-  apiCall('login',[$('l-user').value,$('l-pass').value],selesai,gagal);
+  apiCall('login',[l-user.value,l-pass.value],selesai,gagal);
 }
 function doReg(ev){
   ev.preventDefault();
@@ -901,7 +930,7 @@ function doReg(ev){
   $('auth-err').textContent=t('registering');
   const selesai=r=>{TOKEN=r.token;localStorage.setItem('kv_token',TOKEN);$('auth-err').textContent='';muatData();};
   const gagal=e=>{$('auth-err').textContent=(e&&e.message)||String(e);};
-  apiCall('register',[$('r-user').value,$('r-nama').value,$('r-pass').value,$('r-wa').value],selesai,gagal);
+  apiCall('register',[r-user.value,r-nama.value,r-pass.value,r-wa.value],selesai,gagal);
 }
 function doLogout(){
   const t=TOKEN;
@@ -988,7 +1017,7 @@ function renderChatTamu(){
   $('gchat-body').style.display='flex';$('gchat-body').classList.add('show');
   $('gchat-form').style.display='flex';$('gchat-form').classList.add('show');
   const gt=$('gchat-title');
-  if(gt){gt.style.display='';gt.textContent=(GUEST_CHAT.nama||'')+(GUEST_CHAT.wa?' · TG '+GUEST_CHAT.wa:'');}
+  if(gt){gt.style.display='';gt.textContent=(GUEST_CHAT.nama||'')+(GUEST_CHAT.wa?' · WA '+GUEST_CHAT.wa:'');}
   if(!GUEST_CHAT.pesan.length){
     body.innerHTML='<div class="cb-empty">'+t('chatWelcome')+'</div>';
   }else{
@@ -1033,10 +1062,10 @@ const TR={
   showPw:['Tampilkan / sembunyikan password','Show / hide password','显示 / 隐藏密码'],
   chatGuest:['Chat Admin','Chat Admin','联系管理员'],
   chatGuestName:['Nama Anda','Your name','您的姓名'],
-  chatGuestWa:['Nomor Telegram','Telegram number','Telegram 号码'],
+  chatGuestWa:['Nomor WhatsApp','WhatsApp number','WhatsApp 号码'],
   chatGuestStart:['Mulai Chat','Start Chat','开始聊天'],
   chatWelcome:['Silakan tulis pesan untuk admin. Balasan akan muncul di sini.','Write a message to the admin. Replies will appear here.','请给管理员留言，回复会显示在这里。'],
-  waInvalid:['Nomor Telegram tidak valid','Invalid Telegram number','Telegram 号码无效'],
+  waInvalid:['Nomor WhatsApp tidak valid','Invalid WhatsApp number','WhatsApp 号码无效'],
   forgotPw:['Lupa password?','Forgot password?','忘记密码？'],
   waNumber:['Nomor Telegram','Telegram number','Telegram 号码'],
   tgNumber:['Nomor Telegram','Telegram number','Telegram 号码'],
@@ -1045,7 +1074,7 @@ const TR={
   alamatSaved:['Alamat disimpan','Address saved','地址已保存'],
   tgRegister:['Nomor Telegram (untuk verifikasi / reset password)','Telegram number (for verification / password reset)','Telegram 号码（用于验证/重置密码）'],
   tgHint:['Kirim pesan /start ke bot Telegram KENDOY Vault terlebih dulu, lalu masukkan nomor yang sama.','First send /start to the KENDOY Vault Telegram bot, then enter the same number.','请先向 KENDOY Vault Telegram 机器人发送 /start，然后输入相同号码。'],
-  waOptional:['Nomor Telegram (untuk reset password)','Telegram number (for password reset)','Telegram 号码（用于重置密码）'],
+  waOptional:['Nomor WhatsApp (untuk reset password)','WhatsApp number (for password reset)','WhatsApp 号码（用于重置密码）'],
   waHint:['081234567890','081234567890','081234567890'],
   sendCode:['Kirim Kode','Send Code','发送验证码'],
   saveNewPw:['Simpan Password Baru','Save New Password','保存新密码'],
@@ -1256,15 +1285,15 @@ const TR={
   courseSaved:['Cara kerja tersimpan','Method saved','方法已保存'],
   listSaved:['Daftar tersimpan. ','List saved. ','列表已保存。'],
   settingsSaved:['Pengaturan tersimpan. ','Settings saved. ','设置已保存。'],
-  deleteOneQ:['Akan menghapus <b>1</b> trade tanggal <b>{tgl}</b> dari Jurnal.<br>Tindakan ini tidak bisa dibatalkan.','Will delete <b>1</b> trade dated <b>{tgl}</b> from the Journal.<br>This action cannot be undone.','将从交易日志中删除 <b>{tgl}</b> 的 <b>1</b> 笔交易。<br>此操作无法撤销。'],
-  deleteManyQ:['Akan menghapus <b>{n}</b> trade ({nama}) tanggal <b>{tgl}</b>.<br>Tindakan ini tidak bisa dibatalkan.','Will delete <b>{n}</b> trade(s) ({nama}) dated <b>{tgl}</b>.<br>This action cannot be undone.','将删除 <b>{tgl}</b> 的 <b>{n}</b> 笔交易（{nama}）。<br>此操作无法撤销。'],
+  deleteOneQ:['Akan memindahkan <b>1</b> trade tanggal <b>{tgl}</b> dari Jurnal ke Data Terhapus.<br>Masih bisa dipulihkan sendiri maksimal 7 hari (setelah itu hanya lewat admin).','Will move <b>1</b> trade dated <b>{tgl}</b> from the Journal to Deleted Data.<br>You can restore it yourself for up to 7 days (after that only via admin).','将从交易日志中移除 <b>{tgl}</b> 的 <b>1</b> 笔交易到已删除数据。<br>可在7天内自行恢复（之后只能通过管理员恢复）。'],
+  deleteManyQ:['Akan memindahkan <b>{n}</b> trade ({nama}) tanggal <b>{tgl}</b> ke Data Terhapus.<br>Masih bisa dipulihkan sendiri maksimal 7 hari (setelah itu hanya lewat admin).','Will move <b>{n}</b> trade(s) ({nama}) dated <b>{tgl}</b> to Deleted Data.<br>You can restore them yourself for up to 7 days (after that only via admin).','将 <b>{tgl}</b> 的 <b>{n}</b> 笔交易（{nama}）移至已删除数据。<br>可在7天内自行恢复（之后只能通过管理员恢复）。'],
   allSources:['Semua sumber','All sources','所有来源'],
   deleteMetodeQ:['Hapus metode ini dari daftar? (Trade lama tidak ikut terhapus)','Remove this method from the list? (Old trades are not deleted)','从列表中移除此方法？（旧交易不会被删除）'],
   saveMetodeQ:['Metode terdaftar: <b>{n}</b><br><br>Simpan cara kerja ini? (metode yang dihapus barisnya akan hilang dari sheet)','Methods listed: <b>{n}</b><br><br>Save this method setup? (methods whose rows were deleted will be removed from the sheet)','已登记方法：<b>{n}</b><br><br>保存此方法设置？（已删除行的方法将从表格中移除）'],
   noFilterMatch:['Tidak ada data yang cocok filter','No data matches the filter','没有符合筛选条件的数据'],
   noDayTrades:['Tidak ada trade pada hari itu','No trades on that day','当天没有交易'],
   deletedN:['{n} trade terhapus. ','{n} trade(s) deleted. ','{n} 笔交易已删除。'],
-  hapusHariQ:['Akan menghapus <b>{n}</b> trade <b>{hari}</b> tanggal <b>{tgl}</b> - metode <b>{m}</b>.<br>Tindakan ini tidak bisa dibatalkan.','Will delete <b>{n}</b> trade(s) on <b>{hari}</b> dated <b>{tgl}</b> - method <b>{m}</b>.<br>This action cannot be undone.','将删除 <b>{tgl}</b>（<b>{hari}</b>）方法 <b>{m}</b> 的 <b>{n}</b> 笔交易。<br>此操作无法撤销。'],
+  hapusHariQ:['Akan memindahkan <b>{n}</b> trade <b>{hari}</b> tanggal <b>{tgl}</b> - metode <b>{m}</b> ke Data Terhapus.<br>Masih bisa dipulihkan sendiri maksimal 7 hari (setelah itu hanya lewat admin).','Will move <b>{n}</b> trade(s) on <b>{hari}</b> dated <b>{tgl}</b> - method <b>{m}</b> to Deleted Data.<br>You can restore them yourself for up to 7 days (after that only via admin).','将 <b>{tgl}</b>（<b>{hari}</b>）方法 <b>{m}</b> 的 <b>{n}</b> 笔交易移至已删除数据。<br>可在7天内自行恢复（之后只能通过管理员恢复）。'],
   pageInfo:['Halaman {a} / {b} - total {n} trade','Page {a} / {b} - total {n} trades','第 {a} / {b} 页 - 共 {n} 笔交易'],
   pageInfoCmp:['Halaman {a} / {b} - total {n} periode','Page {a} / {b} - total {n} periods','第 {a} / {b} 页 - 共 {n} 个周期'],
   pageShort:['Halaman {a} / {b}','Page {a} / {b}','第 {a} / {b} 页'],
@@ -1349,7 +1378,7 @@ const TR={
   chart:['Chart','Chart','图表'],
   liveChart:['Chart Live (TradingView)','Live Chart (TradingView)','实时图表 (TradingView)'],
   timeframe:['Timeframe','Timeframe','周期'],
-  chartNote:['Chart live penuh TradingView (advanced chart) - butuh koneksi internet. Cari simbol, pilih timeframe, tambah indikator, gambar, dan atur tampilan langsung di dalam chart. Tombol Fullscreen dan Putar (HP) untuk layar lebih luas; tombol TradingView membuka tab baru untuk Pine Script.','Full TradingView live chart (advanced chart) - needs internet. Search symbol, pick timeframe, add indicators, draw and customize right inside the chart. Use Fullscreen and Rotate (phone) for more space; the TradingView button opens a new tab for Pine Script.','TradingView 实时全功能图表（高级图表）— 需要联网。在图表内搜索品种、切换周期、添加指标、画线和自定义外观。全屏和旋转（手机）按钮扩大视野；TradingView 按钮打开新标签页使用 Pine Script。'],
+  chartNote:['Chart live penuh TradingView (advanced chart) - butuh koneksi internet. Cari simbol, pilih timeframe, tambah indikator, gambar, dan atur tampilan langsung di dalam chart. Tombol Fullscreen dan Putar (HP) untuk layar lebih luas (ada tombol ✕ Keluar di pojok kanan atas); tombol Buka TradingView membuka situs TradingView di tab baru.','Full TradingView live chart (advanced chart) - needs internet. Search symbol, pick timeframe, add indicators, draw and customize right inside the chart. Use Fullscreen and Rotate (phone) for more space (a ✕ Exit button appears at the top right); the Open TradingView button opens the TradingView site in a new tab.','TradingView 实时全功能图表（高级图表）— 需要联网。在图表内搜索品种、切换周期、添加指标、画线和自定义外观。全屏和旋转（手机）按钮扩大视野（右上角有 ✕ 退出按钮）；打开 TradingView 按钮在新标签页打开 TradingView 网站。'],
   totalWd:['Total Withdraw ($)','Total Withdraw ($)','总出金 ($)'],
   totalWdInfo:['Total withdraw pada filter ini: $ {n}','Total withdraw on this filter: $ {n}','当前筛选总出金：$ {n}'],
   withdraw:['Withdraw ($)','Withdraw ($)','出金 ($)'],
@@ -1382,12 +1411,27 @@ const TR={
   chartRotate:['⟳ Putar (HP)','⟳ Rotate (phone)','⟳ 旋转 (手机)'],
   chartRotateOn:['Mode horizontal (putar layar).','Landscape mode.','横屏模式。'],
   chartRotateOff:['Mode portrait.','Portrait mode.','竖屏模式。'],
-  chartPine:['↗ Buka TradingView (Pine Script)','↗ Open TradingView (Pine Script)','↗ 打开 TradingView (Pine Script)'],
-  withdrawTag:['Withdraw','Withdraw','Withdraw'],
+  chartPine:['↗ Buka TradingView','↗ Open TradingView','↗ 打开 TradingView'],
+  chartExit:['✕ Keluar Fullscreen (Esc)','✕ Exit Fullscreen (Esc)','✕ 退出全屏 (Esc)'],
+  csvSaved:['CSV tersimpan: {n} trade.','CSV saved: {n} trades.','CSV 已保存：{n} 条交易。'],
+  csvCancel:['Batal menyimpan.','Save cancelled.','已取消保存。'],
+  withdrawTag:['Withdraw','Withdraw','出金'],
   withdrawEntry:['Input Withdraw (Entri Terpisah)','Withdraw Entry (Separate)','出金录入（独立）'],
   saveWithdraw:['Simpan Withdraw','Save Withdraw','保存出金'],
   withdrawNote2:['Entri Withdraw berdiri sendiri: hanya tanggal, nilai Withdraw, dan catatan — tidak mengisi kolom pair/metode/sumber di Jurnal.','Withdraw entries stand alone: only date, Withdraw amount and note — no pair/method/source columns in the Journal.','出金为独立条目：仅记录日期、出金金额和备注——不填写日志中的交易对/方法/来源列。'],
-  withdrawNeed:['Isi nominal Withdraw lebih dari 0.','Enter a Withdraw amount greater than 0.','请输入大于0的出金金额。']
+  withdrawNeed:['Isi nominal Withdraw lebih dari 0.','Enter a Withdraw amount greater than 0.','请输入大于0的出金金额。'],
+  trashTitle:['Data Terhapus (bisa dipulihkan)','Deleted Data (restorable)','已删除数据（可恢复）'],
+  trashNote:['Data Jurnal yang Anda hapus masih bisa dipulihkan sendiri maksimal 7 hari. Lewat 7 hari, data hilang dari akun Anda dan hanya bisa dipulihkan lewat admin (admin menyimpan maks. 15 hari kerja sejak dihapus).','Journal data you deleted can still be restored by yourself for up to 7 days. After 7 days it disappears from your account and can only be restored via admin (admin keeps it for max. 15 working days from deletion).','您删除的交易日志可在7天内自行恢复。超过7天后数据将从您的账号消失，只能通过管理员恢复（管理员自删除起最多保留15个工作日）。'],
+  trashEmpty:['Tidak ada data terhapus.','No deleted data.','没有已删除的数据。'],
+  adminTrashTitle:['Data Terhapus Pengguna (pulihkan maks. 15 hari kerja)','Deleted User Data (restore max. 15 working days)','已删除的用户数据（最多15个工作日内恢复）'],
+  adminTrashNote:['Data Jurnal yang dihapus pengguna — admin bisa memulihkan maksimal 15 hari kerja sejak dihapus. Setelah 7 hari data tidak tampil lagi di akun pengguna, tapi masih bisa dipulihkan admin.','Journal data deleted by users — admin can restore within 15 working days from deletion. After 7 days it no longer shows in the user account, but admin can still restore it.','用户删除的交易日志 — 管理员可在删除后15个工作日内恢复。7天后用户账号不再显示该数据，但管理员仍可恢复。'],
+  trashRestore:['Pulihkan','Restore','恢复'],
+  trashAdminOnly:['Khusus admin (lewat 7 hari)','Admin only (past 7 days)','仅管理员（超过7天）'],
+  restoreConfirm:['Pulihkan <b>{n}</b> data terhapus ({nama}) ke Jurnal?','Restore <b>{n}</b> deleted item(s) ({nama}) to the Journal?','将 <b>{n}</b> 条已删除数据（{nama}）恢复到日志？'],
+  adminRestoreConfirm:['Pulihkan data terhapus milik <b>{u}</b> ({nama}) ke Jurnal pengguna?','Restore deleted data of <b>{u}</b> ({nama}) to the user Journal?','将 <b>{u}</b> 的已删除数据（{nama}）恢复到用户日志？'],
+  restoredN:['{n} data dipulihkan. ','{n} item(s) restored. ','已恢复 {n} 条数据。'],
+  deletedAt:['Dihapus','Deleted','删除时间'],
+  trashDaysLeft:['Sisa {n} hari','{n} day(s) left','剩余 {n} 天']
 };
 const LANG_INDEX={id:0,en:1,zh:2};
 let LANG=localStorage.getItem('kv_lang')||'id';
@@ -1442,7 +1486,7 @@ function terapkanBahasa(){
     if($('notif-panel').classList.contains('show'))renderNotifList();
     if(typeof renderBadgeChat==='function')renderBadgeChat();
     if(typeof renderThreadChat==='function'&&$('chat-panel').classList.contains('show')){renderThreadChat();renderPesanChat();}
-    if($('tab-admin').classList.contains('active')&&ADMIN.users.length){tampilAdmin();isiTargetNotif();tampilNotifAdmin();}
+    if($('tab-admin').classList.contains('active')&&ADMIN.users.length){tampilAdmin();isiTargetNotif();tampilNotifAdmin();tampilTrashAdmin();}
     if($('tab-profil').classList.contains('active'))renderProfil();
   }
 }
@@ -1563,14 +1607,14 @@ function renderThreadChat(){
   ttl.textContent=showList?t('chatAdmin'):(CHAT.admin?CHAT.thread:t('chatAdmin'));
   if(showList){}else if(CHAT.admin&&CHAT.thread){
     const th=CHAT.threads.find(x=>x.tamu&&('tamu:'+x.wa)===CHAT.thread);
-    ttl.textContent=th?((th.nama||'Tamu')+' · TG '+th.wa):CHAT.thread;
+    ttl.textContent=th?((th.nama||'Tamu')+' · WA '+th.wa):CHAT.thread;
   }else ttl.textContent=t('chatAdmin');
   if(showList){
     const selNew=$('chat-new');if(selNew)selNew.value='';
     if(!CHAT.threads.length){list.innerHTML='<div class="cl-empty">'+t('chatNoThreads')+'</div>';return;}
     list.innerHTML=CHAT.threads.map(x=>{
       const un=x.tamu?('tamu:'+x.wa):x.user;
-      const label=x.tamu?(x.nama||('Tamu '+String(x.wa||'').slice(-4)))+' · TG '+x.wa:x.user+(x.nama?' · '+x.nama:'');
+      const label=x.tamu?(x.nama||('Tamu '+String(x.wa||'').slice(-4)))+' · WA '+x.wa:x.user+(x.nama?' · '+x.nama:'');
       return '<div class="cl-item" onclick="chatBukaThread(\''+esc(un).replace(/'/g,"\\'")+'\')">'+
       '<div class="cl-av">'+(x.tamu?'👤':esc((x.nama||x.user||'?').trim()[0]||'?').toUpperCase())+'</div>'+
       '<div class="cl-main"><div class="cl-user">'+esc(label)+'</div>'+
@@ -1696,10 +1740,10 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     closeNavMenu();
     const b=$('tv-box');
-    if(b&&b.classList.contains('full'))toggleChartFull();
-    if(b&&b.classList.contains('landscape'))toggleChartOrient();
+    if(b&&b.classList.contains('full')){e.preventDefault();toggleChartFull();}
+    else if(b&&b.classList.contains('landscape')){e.preventDefault();toggleChartOrient();}
   }
-});
+},true);
 // tampilkan/sembunyikan tab sesuai fitur user
 let TANPA_UPGRADE=false;
 function punyaFitur(k){
@@ -1772,10 +1816,11 @@ function bukaAdmin(){
   if((DATA.user||{}).peran!=='admin'){msg(t('adminOnly'));return;}
   showTab('admin');
 }
-let ADMIN={users:[],fitur:{}};
+let ADMIN={users:[],fitur:{},trash:[]};
 function renderAdmin(){
   if((DATA.user||{}).peran!=='admin'){$('admin-out').innerHTML='<div class="note">'+t('onlyAdminShort')+'</div>';return;}
-  srv('adminListUsers',[],r=>{ADMIN=r;tampilAdmin();isiTargetNotif();});
+  srv('adminListUsers',[],r=>{ADMIN.users=r.users||[];ADMIN.fitur=r.fitur||{};ADMIN.defaultUser=r.defaultUser;ADMIN.defaultAdmin=r.defaultAdmin;tampilAdmin();isiTargetNotif();});
+  muatTrashAdmin();
 }
 function isiTargetNotif(){
   const sel=$('nf-target');if(!sel)return;
@@ -1826,6 +1871,37 @@ function adminResetPw(username){
   dlgPrompt(tf('resetPwFor',{u:username}),'',baru=>{
     if((baru||'').length<6){msg(t('min6'));return;}
     srv('adminResetPassword',[username,baru],()=>msg(tf('pwReset',{u:username})));
+  });
+}
+// ---------- data terhapus (sampah) versi admin: pulihkan maks 15 hari kerja ----------
+function muatTrashAdmin(){
+  if((DATA.user||{}).peran!=='admin')return;
+  srv('adminTrashList',[],r=>{ADMIN.trash=r||[];tampilTrashAdmin();},e=>{const el=$('admin-trash-out');if(el)el.innerHTML='<div class="note" style="margin:0">'+t('failPrefix')+esc(String(e))+'</div>';});
+}
+function tampilTrashAdmin(){
+  const el=$('admin-trash-out');if(!el)return;
+  const list=ADMIN.trash||[];
+  if(!list.length){el.innerHTML='<div class="note" style="margin:0">'+t('trashEmpty')+'</div>';return;}
+  let h='<table><thead><tr><th>'+t('username')+'</th><th>'+t('tgl')+'</th><th>'+t('pair')+'</th><th>'+t('method')+'</th><th>'+t('direction')+'</th><th>'+t('statusCol')+'</th><th>Entry</th><th>'+t('exit')+'</th><th>Lot</th><th>'+t('deletedAt')+'</th><th>'+t('aksi')+'</th></tr></thead><tbody>';
+  list.forEach(x=>{
+    const wd=x.status==='WD';
+    const sisa=x.sisaAdminHari!=null?tf('trashDaysLeft',{n:x.sisaAdminHari}):'';
+    h+='<tr><td><b>'+esc(x.pemilik||'-')+'</b>'+(x.userBoleh?'':' <span class="badge WD">'+t('trashAdminOnly')+'</span>')+'</td>'+
+      '<td>'+esc(x.tanggal||'-')+'</td>'+
+      '<td>'+(wd?'<span class="badge WD">'+t('withdrawTag')+'</span>':esc(x.pair||'-'))+'</td>'+
+      '<td>'+(wd?'-':esc(x.metode||'-'))+'</td><td>'+(wd?'-':esc(x.arah||'-'))+'</td>'+
+      '<td>'+(wd?'-':esc(x.status||'-'))+'</td>'+
+      '<td>'+(wd?'-':(x.entry||'-'))+'</td><td>'+(wd?'-':(x.exit||'-'))+'</td><td>'+(wd?fmt(Number(x.withdraw)||0):(x.lot||'-'))+'</td>'+
+      '<td style="font-size:.68rem;color:var(--dim)">'+esc(x.dihapusPada||'-')+(sisa?'<div>'+sisa+'</div>':'')+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn sm" onclick="adminPulihkanTrash(\''+esc(String(x.uid)).replace(/'/g,"\\'")+'\')">'+t('trashRestore')+'</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  el.innerHTML=h;
+}
+function adminPulihkanTrash(uid){
+  const x=(ADMIN.trash||[]).find(i=>String(i.uid)===String(uid));if(!x)return;
+  dlgConfirm(tf('adminRestoreConfirm',{u:esc(x.pemilik||'-'),nama:esc((x.status==='WD'?t('withdrawTag'):(x.pair||'-'))+' '+(x.tanggal||''))}),()=>{
+    srv('adminRestoreTrash',[uid],r=>{ADMIN.trash=r||[];tampilTrashAdmin();msg(tf('restoredN',{n:1}));},e=>msg(t('failPrefix')+e));
   });
 }
 const $=id=>document.getElementById(id);
@@ -2477,16 +2553,17 @@ function renderHarian(list){
     [t('hCurRunL'),runL],
     [t('bestWorstR'),fmt(best)+' / '+fmt(worst)]
   ];
-  $('harian-out').innerHTML='<table><tbody>'+rows.map(r=>
-    '<tr><td style="width:55%">'+r[0]+'</td><td class="'+(String(r[1]).startsWith('-')?'neg':'')+'">'+r[1]+'</td></tr>').join('')+'</tbody></table>';
+  $('harian-out').innerHTML='<div class="harian-grid">'+rows.map(r=>
+    '<div class="harian-cell"><div class="k">'+r[0]+'</div><div class="v'+(String(r[1]).startsWith('-')?' neg':'')+'">'+r[1]+'</div></div>').join('')+'</div>';
 }
 
 // --- jurnal ---
-function jFilter(t){
-  const fm=$('j-flt-metode').value,fs=$('j-flt-sumber').value,fh=$('j-flt-hari').value;
-  const isWd=t.status==='WD';
-  let ok=isWd?true:((!fm||t.metode===fm)&&(!fs||t.sumber===fs));
-  if(ok&&fh&&t.tanggal){const d=new Date(t.tanggal+'T00:00:00');if(!isNaN(d))ok=d.getDay()==+fh;}
+function jFilter(row){
+  const fm=$('j-flt-metode').value,fs=$('j-flt-sumber').value;
+  const fbEl=$('j-flt-bulan');const fb=fbEl?fbEl.value:'';
+  const isWd=row.status==='WD';
+  let ok=isWd?true:((!fm||row.metode===fm)&&(!fs||row.sumber===fs));
+  if(ok&&fb&&row.tanggal){const d=new Date(row.tanggal+'T00:00:00');if(!isNaN(d))ok=(d.getMonth()+1)==+fb;}
   return ok;
 }
 // winrate per hari per metode (ala Excel) untuk bantu tentukan hari yang dihapus
@@ -2548,7 +2625,6 @@ function renderJurnal(){
     .sort((a,b)=>(b.tanggal||'').localeCompare(a.tanggal||'')); // terbaru dulu
   //Total withdraw pada data yang diarsipkan/filter-dibuang
   const totWd=list.reduce((a,t)=>a+(Number(t.withdraw)||0),0);
-  const wid=$('j-tot-wd');if(wid)wid.textContent=tf('totalWdInfo',{n:fmt(totWd)});
   const per=Number($('j-per').value)||25;
   const pages=Math.max(1,Math.ceil(list.length/per));
   if(jPage<1)jPage=1; if(jPage>pages)jPage=pages;
@@ -2559,6 +2635,7 @@ function renderJurnal(){
   if($('j-pgnav'))$('j-pgnav').innerHTML=pnJ;
   if($('j-pgnav2'))$('j-pgnav2').innerHTML=pnJ;
   renderWinrateHari();
+  renderTrash();
   const tb=$('tbody');tb.innerHTML='';
   if(!page.length){tb.innerHTML='<tr><td colspan="15" style="text-align:center;color:var(--dim);padding:24px">'+t('noData')+'</td></tr>';return;}
   page.forEach(x=>{
@@ -2591,6 +2668,33 @@ function renderJurnal(){
       '<button class="btn danger sm" onclick="del('+x.id+')">'+t('delete')+'</button>'+
     '</td>';
     tb.appendChild(tr);});
+}
+
+// data terhapus (sampah) milik user: bisa dipulihkan sendiri maks 7 hari
+function renderTrash(){
+  const el=$('trash-out');if(!el)return;
+  const list=(DATA.trash||[]).slice().sort((a,b)=>String(b.tanggal||'').localeCompare(String(a.tanggal||'')));
+  if(!list.length){el.innerHTML='<div class="note" style="margin:0">'+t('trashEmpty')+'</div>';return;}
+  let h='<table><thead><tr><th>'+t('tgl')+'</th><th>'+t('pair')+'</th><th>'+t('method')+'</th><th>'+t('direction')+'</th><th>'+t('statusCol')+'</th><th>Entry</th><th>'+t('exit')+'</th><th>Lot</th><th>'+t('deletedAt')+'</th><th>'+t('aksi')+'</th></tr></thead><tbody>';
+  list.forEach(x=>{
+    const wd=x.status==='WD';
+    h+='<tr><td>'+esc(x.tanggal||'-')+'</td>'+
+      '<td>'+(wd?'<span class="badge WD">'+t('withdrawTag')+'</span>':esc(x.pair||'-'))+'</td>'+
+      '<td>'+(wd?'-':esc(x.metode||'-'))+'</td><td>'+(wd?'-':esc(x.arah||'-'))+'</td>'+
+      '<td>'+(wd?'-':'<span class="badge '+esc(x.status||'Open')+'">'+esc(x.status||'-')+'</span>')+'</td>'+
+      '<td>'+(wd?'-':(x.entry?fmt(x.entry,4):'-'))+'</td><td>'+(wd?'-':(x.exit?fmt(x.exit,4):'-'))+'</td>'+
+      '<td>'+(wd?fmt(Number(x.withdraw)||0):(x.lot||'-'))+'</td>'+
+      '<td style="font-size:.68rem;color:var(--dim)">'+esc(x.dihapusPada||'-')+(x.sisaHari!=null?'<div>'+tf('trashDaysLeft',{n:x.sisaHari})+'</div>':'')+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn sm" onclick="pulihkanTrash(\''+esc(String(x.uid)).replace(/'/g,"\\'")+'\')">'+t('trashRestore')+'</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  el.innerHTML=h;
+}
+function pulihkanTrash(uid){
+  const x=(DATA.trash||[]).find(i=>String(i.uid)===String(uid));if(!x)return;
+  dlgConfirm(tf('restoreConfirm',{n:1,nama:esc((x.status==='WD'?t('withdrawTag'):(x.pair||'-'))+' '+(x.tanggal||''))}),()=>{
+    srv('restoreTrash',[uid],d=>{DATA=d;refreshMetodeUI();renderJurnal();renderDash();renderCompounding();msg(tf('restoredN',{n:1})+pesanSukses());},e=>msg(t('failPrefix')+e));
+  });
 }
 
 function editRow(id){
@@ -2710,7 +2814,8 @@ function hapusMassal(){
   const list=DATA.trades.filter(jFilter);
   if(!list.length){msg(t('noFilterMatch'));return;}
   const fm=$('j-flt-metode').value,fs=$('j-flt-sumber').value;
-  const nama=(fs==='BT'?t('backtest'):fs==='RL'?t('real'):t('allSources'))+(fm?' / '+t('method')+' '+fm:'');
+  const fblEl=$('j-flt-bulan');const fbl=fblEl?fblEl.value:'';
+  const nama=(fs==='BT'?t('backtest'):fs==='RL'?t('real'):t('allSources'))+(fm?' / '+t('method')+' '+fm:'')+(fbl?' / '+t('month')+' '+(bnames[fbl-1]||fbl):'');
   const tgls=[...new Set(list.map(x=>x.tanggal||'-'))].sort();
   const tglTxt=tgls.length===1?tgls[0]:tgls[0]+' s/d '+tgls[tgls.length-1];
   const kata=MOTIVASI[motIndex%MOTIVASI.length];motIndex++;
@@ -2980,6 +3085,8 @@ function refreshMetodeUI(){
   if(curY)$('flt-tahun').value=curY;
   $('flt-bulan').innerHTML='<option value="">'+t('all')+'</option>'+bnames.map((b,i)=>'<option value="'+(i+1)+'">'+b+'</option>').join('');
   $('flt-hari').innerHTML='<option value="">'+t('all')+'</option>'+hdays.map((h,i)=>'<option value="'+i+'">'+h+'</option>').join('');
+  const jb=$('j-flt-bulan');
+  if(jb){const curB=jb.value;jb.innerHTML='<option value="">'+t('all')+'</option>'+bnames.map((b,i)=>'<option value="'+(i+1)+'">'+b+'</option>').join('');if(curB)jb.value=curB;}
   renderCaraKerja();
 }
 
@@ -2988,14 +3095,29 @@ function renderAll(){renderDash();renderJurnal();renderRekom();renderSettings();
 // ================== fitur tambahan: live ticker, tab Chart, tutup saldo, ekspor/impor ==================
 // --- 1) ticker berjalan di topbar: kurs USD/IDR + semua pasar live ---
 let TV={loaded:false};
+function pastikanTombolKeluarChart(){
+  const b=$('tv-box');if(!b)return;
+  let x=$('tv-exit');
+  if(!x){x=document.createElement('button');x.id='tv-exit';x.type='button';x.onclick=ev=>{if(ev&&ev.stopPropagation)ev.stopPropagation();toggleChartFull();};b.appendChild(x);}
+  x.textContent=t('chartExit');
+}
 function toggleChartFull(){
   const b=$('tv-box');if(!b)return;
   const on=!b.classList.contains('full');
   if(on&&b.classList.contains('landscape')){b.classList.remove('landscape');document.body.classList.remove('tv-land-lock');}
+  pastikanTombolKeluarChart();
   b.classList.toggle('full',on);
   document.body.classList.toggle('tv-full-lock',on);
+  try{
+    if(on){if(b.requestFullscreen&&!document.fullscreenElement){const pr=b.requestFullscreen();if(pr&&pr.catch)pr.catch(()=>{});}}
+    else if(document.fullscreenElement&&(document.fullscreenElement===b||b.contains(document.fullscreenElement))){const pr2=document.exitFullscreen();if(pr2&&pr2.catch)pr2.catch(()=>{});}
+  }catch(e){}
   const btn=$('btn-tv-full');if(btn)btn.textContent=(on?'✕ ':'⛶ ')+t('chartFull');
 }
+document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement)return;
+  const b=$('tv-box');if(b&&b.classList.contains('full'))toggleChartFull();
+});
 function toggleChartOrient(){
   const b=$('tv-box');if(!b)return;
   const on=!b.classList.contains('landscape');
@@ -3060,7 +3182,6 @@ function renderTicker(){
   const one=segs.join(sep);
   box.innerHTML='<div class="tk-seg">'+one+'</div><div class="tk-seg">'+one+'</div>';
 }
-// --- 2) tab Chart live (embed TradingView) ---
 // --- 2) tab Chart live: embed penuh TradingView (advanced chart: cari simbol, timeframe, indikator, dll) ---
 function muatChartTab(paksa){
   const box=$('tv-box');if(!box)return;
@@ -3078,6 +3199,7 @@ function muatChartTab(paksa){
     withdateranges:true,details:true,calendar:false,support_host:'https://www.tradingview.com'});
   wrap.appendChild(sc);
   box.appendChild(wrap);
+  pastikanTombolKeluarChart();
   TV.loaded=true;
 }
 // --- 3) download & upload data jurnal ---
@@ -3093,11 +3215,27 @@ function unduhJurnal(){
     return b;
   }).join('\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');
   const tgl=new Date().toISOString().slice(0,10);
-  a.href=URL.createObjectURL(blob);a.download='KENDOY_Jurnal_'+tgl+'.csv';
-  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},200);
+  const nama='KENDOY_Jurnal_'+tgl+'.csv';
+  // Chrome/Edge: pakai dialog Simpan (Save As) agar tidak dibuka di tab baru
+  if(window.showSaveFilePicker){
+    try{
+      window.showSaveFilePicker({suggestedName:nama,types:[{description:'CSV',accept:{'text/csv':['.csv']}}]})
+        .then(async h=>{const w=await h.createWritable();await w.write(blob);await w.close();msg(tf('csvSaved',{n:list.length}));})
+        .catch(err=>{
+          if(err&&err.name==='AbortError'){msg(t('csvCancel'));return;}
+          unduhJurnalFallback(blob,nama);msg(tf('csvDownloaded',{n:list.length}));
+        });
+      return;
+    }catch(e){}
+  }
+  unduhJurnalFallback(blob,nama);
   msg(tf('csvDownloaded',{n:list.length}));
+}
+function unduhJurnalFallback(blob,nama){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=nama;a.target='_self';a.rel='noopener';a.style.display='none';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
 }
 function parseCsv(teks){
   // parser CSV sederhana (mendukung tanda kutip & koma di dalam kutip, pemisah , atau ;)
@@ -3190,11 +3328,11 @@ function muatData(){
     const tabAwal=localStorage.getItem('kv_tab')||'dash';
     const bolehAdmin=tabAwal!=='admin'||(DATA.user||{}).peran==='admin';
     showTab(bolehAdmin?tabAwal:'dash',false);
-    muatTicker();
     $('err').style.display='none';
     if(typeof chatTamuTutup==='function')chatTamuTutup();
     $('auth').classList.remove('show');$('layout').classList.add('show');
     renderBadgeChat();
+    muatTicker();
     if(!window._tkTimer)window._tkTimer=setInterval(()=>{if(TOKEN&&!document.hidden)muatTicker(true);},300000);
   },m=>{
     $('layout').classList.remove('show');$('auth').classList.add('show');
@@ -3211,11 +3349,11 @@ if(TOKEN){muatData();}else{$('auth').classList.add('show');}
 // cek versi backend (appVer di Code.gs) — pastikan Code.gs sudah ter-deploy ulang
 function cekVersi(){
   apiCall('appVer',[],v=>{
-      const e=$('app-ver');if(e&&v==='v31-12')e.textContent='v31-12 ✓';
-      const s=$('app-ver-side');if(s&&v==='v31-12')s.textContent='v31-12';
+      const e=$('app-ver');if(e&&v==='v31-13')e.textContent='v31-13 ✓';
+      const s=$('app-ver-side');if(s&&v==='v31-13')s.textContent='v31-13';
   },()=>{
-      const e=$('app-ver');if(e){e.textContent='v31-12 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
-      const s=$('app-ver-side');if(s){s.textContent='v31-12 · server lama';s.style.color='var(--red)';}
+      const e=$('app-ver');if(e){e.textContent='v31-13 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
+      const s=$('app-ver-side');if(s){s.textContent='v31-13 · server lama';s.style.color='var(--red)';}
   });
 }
 cekVersi();
