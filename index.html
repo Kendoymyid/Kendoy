@@ -389,7 +389,7 @@ body.tv-full-lock{overflow:hidden}
       <div class="pw-wrap"><input id="r-pass2" type="password" autocomplete="new-password" required><button type="button" class="pw-eye" onclick="togglePw('r-pass2',this)" aria-label="Tampilkan password" data-i18n-title="showPw" title="Tampilkan password"></button></div>
       <button class="btn" type="submit" style="margin-top:16px;width:100%" data-i18n="register">Daftar</button>
     </form>
-    <div class="app-ver" id="app-ver">v31-14</div>
+    <div class="app-ver" id="app-ver">v31-15</div>
   </div>
 </div>
 <button id="gchat-btn" onclick="chatTamuBuka()" title="Chat Admin" data-i18n-title="chatAdmin">💬</button>
@@ -402,8 +402,11 @@ body.tv-full-lock{overflow:hidden}
   </div>
   <div id="gchat-ident">
     <label data-i18n="chatGuestName">Nama Anda</label><input id="gchat-nama" autocomplete="name">
-    <label style="margin-top:10px" data-i18n="chatGuestWa">Nomor WhatsApp</label>
-    <input id="gchat-wa" type="tel" placeholder="081234567890" data-i18n-ph="waHint" autocomplete="tel" required>
+    <label style="margin-top:10px" data-i18n="chatGuestWa">Nomor Telepon</label>
+    <div style="display:flex;gap:6px">
+      <select id="gchat-cc" style="flex:0 0 128px;min-width:0"></select>
+      <input id="gchat-wa" type="tel" placeholder="81234567890" data-i18n-ph="waHint" autocomplete="tel-national" required style="flex:1;min-width:0">
+    </div>
     <div id="gchat-err" class="auth-err" style="margin-top:8px"></div>
     <button type="button" class="btn" style="margin-top:12px;width:100%" onclick="chatTamuMulai(event)" data-i18n="chatGuestStart">Mulai Chat</button>
   </div>
@@ -468,7 +471,7 @@ body.tv-full-lock{overflow:hidden}
     <button data-tab="jurnal" data-i18n="journal">Jurnal</button>
     <button data-tab="cmp" data-i18n="compounding">Compounding</button>
     <button data-tab="chart" data-i18n="chart">Chart</button>
-    <div class="app-ver" id="app-ver-side">v31-14</div>
+    <div class="app-ver" id="app-ver-side">v31-15</div>
   </div>
 </aside>
 <main>
@@ -787,7 +790,7 @@ body.tv-full-lock{overflow:hidden}
 </main>
 </div>
 
-<footer>KENDOY VAULT - PRIVATE LEDGER · v31-14</footer>
+<footer>KENDOY VAULT - PRIVATE LEDGER · v31-15</footer>
 <div id="msg"></div>
 
 <!-- CHAT ADMIN -->
@@ -934,17 +937,21 @@ function togglePw(id,btn){
 function doLogin(ev){
   ev.preventDefault();
   $('auth-err').textContent=t('checking');
-  const selesai=r=>{TOKEN=r.token;localStorage.setItem('kv_token',TOKEN);$('auth-err').textContent='';muatData();};
-  const gagal=e=>{$('auth-err').textContent=(e&&e.message)||String(e);};
-  apiCall('login',[l-user.value,l-pass.value],selesai,gagal);
+  try{
+    const selesai=r=>{TOKEN=r.token;localStorage.setItem('kv_token',TOKEN);$('auth-err').textContent='';muatData();};
+    const gagal=e=>{$('auth-err').textContent=(e&&e.message)||String(e);};
+    apiCall('login',[$('l-user').value,$('l-pass').value],selesai,gagal);
+  }catch(e){$('auth-err').textContent=(e&&e.message)||String(e);}
 }
 function doReg(ev){
   ev.preventDefault();
   if($('r-pass').value!==$('r-pass2').value){$('auth-err').textContent=t('pwMismatch');return;}
   $('auth-err').textContent=t('registering');
-  const selesai=r=>{TOKEN=r.token;localStorage.setItem('kv_token',TOKEN);$('auth-err').textContent='';muatData();};
-  const gagal=e=>{$('auth-err').textContent=(e&&e.message)||String(e);};
-  apiCall('register',[r-user.value,r-nama.value,r-pass.value,r-wa.value],selesai,gagal);
+  try{
+    const selesai=r=>{TOKEN=r.token;localStorage.setItem('kv_token',TOKEN);$('auth-err').textContent='';muatData();};
+    const gagal=e=>{$('auth-err').textContent=(e&&e.message)||String(e);};
+    apiCall('register',[$('r-user').value,$('r-nama').value,$('r-pass').value,$('r-wa').value],selesai,gagal);
+  }catch(e){$('auth-err').textContent=(e&&e.message)||String(e);}
 }
 function doLogout(){
   const t=TOKEN;
@@ -985,6 +992,34 @@ function gantiPassword(){
   setTimeout(()=>{const i=$('gp-lama');if(i)i.focus();},50);
 }
 // ---------- chat tamu (layar login) ----------
+// daftar kode negara telepon: [ISO, kode, min digit, max digit, nama]
+const NEGARA=[
+['ID',62,9,12,'Indonesia'],['MY',60,9,10,'Malaysia'],['SG',65,8,8,'Singapura'],['TH',66,9,9,'Thailand'],['VN',84,9,10,'Vietnam'],['PH',63,10,10,'Filipina'],['BN',673,7,7,'Brunei'],['KH',855,8,9,'Kamboja'],['LA',856,8,10,'Laos'],['MM',95,7,10,'Myanmar'],
+['IN',91,10,10,'India'],['PK',92,10,10,'Pakistan'],['BD',880,10,10,'Bangladesh'],['LK',94,9,9,'Sri Lanka'],['NP',977,10,10,'Nepal'],['CN',86,10,11,'Tiongkok'],['JP',81,10,10,'Jepang'],['KR',82,9,10,'Korea Selatan'],['HK',852,8,8,'Hong Kong'],['TW',886,9,9,'Taiwan'],['MN',976,8,8,'Mongolia'],
+['AU',61,9,9,'Australia'],['NZ',64,8,10,'Selandia Baru'],['PG',675,7,8,'Papua Nugini'],['FJ',679,7,7,'Fiji'],
+['US',1,10,10,'Amerika Serikat'],['CA',1,10,10,'Kanada'],['MX',52,10,10,'Meksiko'],['BR',55,10,11,'Brasil'],['AR',54,10,11,'Argentina'],['CL',56,9,9,'Chili'],['CO',57,10,10,'Kolombia'],['PE',51,9,9,'Peru'],['VE',58,10,10,'Venezuela'],['EC',593,9,9,'Ekuador'],['BO',591,8,8,'Bolivia'],['PY',595,9,9,'Paraguay'],['UY',598,8,8,'Uruguay'],
+['GB',44,10,10,'Inggris'],['IE',353,9,9,'Irlandia'],['FR',33,9,9,'Prancis'],['DE',49,10,11,'Jerman'],['IT',39,9,10,'Italia'],['ES',34,9,9,'Spanyol'],['PT',351,9,9,'Portugal'],['NL',31,9,9,'Belanda'],['BE',32,9,9,'Belgia'],['LU',352,8,9,'Luksemburg'],['CH',41,9,9,'Swiss'],['AT',43,9,10,'Austria'],['SE',46,9,9,'Swedia'],['NO',47,8,8,'Norwegia'],['DK',45,8,8,'Denmark'],['FI',358,9,10,'Finlandia'],['IS',354,7,7,'Islandia'],['PL',48,9,9,'Polandia'],['CZ',420,9,9,'Ceko'],['SK',421,9,9,'Slowakia'],['HU',36,9,9,'Hungaria'],['RO',40,9,9,'Rumania'],['BG',359,8,9,'Bulgaria'],['GR',30,10,10,'Yunani'],['HR',385,8,9,'Kroasia'],['SI',386,8,8,'Slovenia'],['RS',381,8,9,'Serbia'],['BA',387,8,8,'Bosnia'],['ME',382,8,8,'Montenegro'],['MK',389,8,8,'Makedonia Utara'],['AL',355,8,9,'Albania'],['UA',380,9,9,'Ukraina'],['BY',375,9,9,'Belarus'],['MD',373,8,8,'Moldova'],['LT',370,8,8,'Lituania'],['LV',371,8,8,'Latvia'],['EE',372,7,8,'Estonia'],['RU',7,10,10,'Rusia'],['KZ',7,10,10,'Kazakhstan'],['UZ',998,9,9,'Uzbekistan'],['GE',995,9,9,'Georgia'],['AM',374,8,8,'Armenia'],['AZ',994,9,9,'Azerbaijan'],['TR',90,10,10,'Turki'],['CY',357,8,8,'Siprus'],['MT',356,8,8,'Malta'],
+['IL',972,9,9,'Israel'],['PS',970,9,9,'Palestina'],['JO',962,9,9,'Yordania'],['LB',961,7,8,'Lebanon'],['SY',963,9,9,'Suriah'],['IQ',964,9,10,'Irak'],['IR',98,10,10,'Iran'],['SA',966,9,9,'Arab Saudi'],['AE',971,9,9,'UEA'],['QA',974,8,8,'Qatar'],['KW',965,8,8,'Kuwait'],['BH',973,8,8,'Bahrain'],['OM',968,8,8,'Oman'],['YE',967,9,9,'Yaman'],
+['EG',20,10,10,'Mesir'],['MA',212,9,9,'Maroko'],['DZ',213,9,9,'Aljazair'],['TN',216,8,8,'Tunisia'],['LY',218,9,9,'Libya'],['SD',249,9,9,'Sudan'],['ET',251,9,9,'Ethiopia'],['KE',254,9,9,'Kenya'],['TZ',255,9,9,'Tanzania'],['UG',256,9,9,'Uganda'],['RW',250,9,9,'Rwanda'],['NG',234,10,10,'Nigeria'],['GH',233,9,9,'Ghana'],['CI',225,10,10,'Pantai Gading'],['SN',221,9,9,'Senegal'],['CM',237,9,9,'Kamerun'],['ZA',27,9,9,'Afrika Selatan'],['ZW',263,9,9,'Zimbabwe'],['ZM',260,9,9,'Zambia'],['MZ',258,9,9,'Mozambik'],['AO',244,9,9,'Angola'],['BW',267,8,8,'Botswana'],['NA',264,9,9,'Namibia'],['MU',230,8,8,'Mauritius'],['MG',261,9,9,'Madagaskar'],['AF',93,9,9,'Afganistan']
+];
+function isiNegaraChat(){
+  const sel=$('gchat-cc');if(!sel||sel.options.length)return;
+  sel.innerHTML=NEGARA.map(n=>'<option value="'+n[0]+'">+'+n[1]+' '+n[4]+'</option>').join('')+'<option value="OTHER">🌐 '+t('negaraLainnya')+' (8–15)</option>';
+  const reg=String(navigator.language||'id').split('-')[1]||'';
+  const ada=NEGARA.some(n=>n[0]===reg.toUpperCase());
+  sel.value=ada?reg.toUpperCase():(LANG==='zh'?'CN':LANG==='en'?'US':'ID');
+}
+function chatTamuNomor(){
+  const sel=$('gchat-cc');const kode=sel?sel.value:'ID';
+  let digits=String($('gchat-wa').value||'').replace(/[^0-9]/g,'').replace(/^0+/,'');
+  const n=NEGARA.filter(x=>x[0]===kode)[0];
+  if(!n){
+    if(digits.length<8||digits.length>15) return {err:tf('waInvalidRange',{min:8,max:15,nama:t('negaraLainnya')})};
+    return {ok:digits};
+  }
+  if(digits.length<n[2]||digits.length>n[3]) return {err:tf('waInvalidRange',{min:n[2],max:n[3],nama:n[4]})};
+  return {ok:String(n[1])+digits};
+}
 let GUEST_CHAT={open:false,wa:'',nama:'',saved:false,timer:null,unread:0,pesan:[]};
 function chatTamuBuka(){
   GUEST_CHAT.open=!GUEST_CHAT.open;
@@ -992,6 +1027,7 @@ function chatTamuBuka(){
   p.classList.toggle('show',GUEST_CHAT.open);
   $('auth').classList.add('show');
   if(GUEST_CHAT.open){
+    isiNegaraChat();
     if(!GUEST_CHAT.saved){
       $('gchat-ident').style.display='block';
       $('gchat-body').style.display='none';$('gchat-body').classList.remove('show');
@@ -1008,9 +1044,11 @@ function chatTamuTutup(){
 }
 function chatTamuMulai(ev){
   if(ev)ev.preventDefault();
-  const wa=$('gchat-wa').value.replace(/[^0-9]/g,'');
+  isiNegaraChat();
+  const cek=chatTamuNomor();
+  if(cek.err){$('gchat-err').textContent=cek.err;return;}
+  const wa=cek.ok;
   const nama=$('gchat-nama').value.trim();
-  if(wa.length<8){$('gchat-err').textContent=t('waInvalid');return;}
   GUEST_CHAT.wa=wa;GUEST_CHAT.nama=nama||('Tamu '+wa.slice(-4));GUEST_CHAT.saved=true;
   $('gchat-err').textContent='';
   const k=$('gchat-nama');if(k)k.value=GUEST_CHAT.nama;
@@ -1031,7 +1069,7 @@ function renderChatTamu(){
   $('gchat-body').style.display='flex';$('gchat-body').classList.add('show');
   $('gchat-form').style.display='flex';$('gchat-form').classList.add('show');
   const gt=$('gchat-title');
-  if(gt){gt.style.display='';gt.textContent=(GUEST_CHAT.nama||'')+(GUEST_CHAT.wa?' · WA '+GUEST_CHAT.wa:'');}
+  if(gt){gt.style.display='';gt.textContent=(GUEST_CHAT.nama||'')+(GUEST_CHAT.wa?' · +'+GUEST_CHAT.wa:'');}
   if(!GUEST_CHAT.pesan.length){
     body.innerHTML='<div class="cb-empty">'+t('chatWelcome')+'</div>';
   }else{
@@ -1076,10 +1114,12 @@ const TR={
   showPw:['Tampilkan / sembunyikan password','Show / hide password','显示 / 隐藏密码'],
   chatGuest:['Chat Admin','Chat Admin','联系管理员'],
   chatGuestName:['Nama Anda','Your name','您的姓名'],
-  chatGuestWa:['Nomor WhatsApp','WhatsApp number','WhatsApp 号码'],
+  chatGuestWa:['Nomor Telepon','Phone number','电话号码'],
   chatGuestStart:['Mulai Chat','Start Chat','开始聊天'],
   chatWelcome:['Silakan tulis pesan untuk admin. Balasan akan muncul di sini.','Write a message to the admin. Replies will appear here.','请给管理员留言，回复会显示在这里。'],
-  waInvalid:['Nomor WhatsApp tidak valid','Invalid WhatsApp number','WhatsApp 号码无效'],
+  waInvalid:['Nomor telepon tidak valid','Invalid phone number','电话号码无效'],
+  waInvalidRange:['Nomor {nama} harus {min}–{max} digit (tanpa 0 di depan).','{nama} number must be {min}–{max} digits (no leading 0).','{nama} 号码必须为 {min}–{max} 位（不含前导0）。'],
+  negaraLainnya:['Lainnya','Other','其他'],
   forgotPw:['Lupa password?','Forgot password?','忘记密码？'],
   waNumber:['Nomor Telegram','Telegram number','Telegram 号码'],
   tgNumber:['Nomor Telegram','Telegram number','Telegram 号码'],
@@ -1088,8 +1128,8 @@ const TR={
   alamatSaved:['Alamat disimpan','Address saved','地址已保存'],
   tgRegister:['Nomor Telegram (untuk verifikasi / reset password)','Telegram number (for verification / password reset)','Telegram 号码（用于验证/重置密码）'],
   tgHint:['Kirim pesan /start ke bot Telegram KENDOY Vault terlebih dulu, lalu masukkan nomor yang sama.','First send /start to the KENDOY Vault Telegram bot, then enter the same number.','请先向 KENDOY Vault Telegram 机器人发送 /start，然后输入相同号码。'],
-  waOptional:['Nomor WhatsApp (untuk reset password)','WhatsApp number (for password reset)','WhatsApp 号码（用于重置密码）'],
-  waHint:['081234567890','081234567890','081234567890'],
+  waOptional:['Nomor Telepon (untuk reset password)','Phone number (for password reset)','电话号码（用于重置密码）'],
+  waHint:['81234567890','81234567890','81234567890'],
   sendCode:['Kirim Kode','Send Code','发送验证码'],
   saveNewPw:['Simpan Password Baru','Save New Password','保存新密码'],
   sendingCode:['Mengirim kode...','Sending code...','正在发送验证码...'],
@@ -1623,14 +1663,14 @@ function renderThreadChat(){
   ttl.textContent=showList?t('chatAdmin'):(CHAT.admin?CHAT.thread:t('chatAdmin'));
   if(showList){}else if(CHAT.admin&&CHAT.thread){
     const th=CHAT.threads.find(x=>x.tamu&&('tamu:'+x.wa)===CHAT.thread);
-    ttl.textContent=th?((th.nama||'Tamu')+' · WA '+th.wa):CHAT.thread;
+    ttl.textContent=th?((th.nama||'Tamu')+' · +'+th.wa):CHAT.thread;
   }else ttl.textContent=t('chatAdmin');
   if(showList){
     const selNew=$('chat-new');if(selNew)selNew.value='';
     if(!CHAT.threads.length){list.innerHTML='<div class="cl-empty">'+t('chatNoThreads')+'</div>';return;}
     list.innerHTML=CHAT.threads.map(x=>{
       const un=x.tamu?('tamu:'+x.wa):x.user;
-      const label=x.tamu?(x.nama||('Tamu '+String(x.wa||'').slice(-4)))+' · WA '+x.wa:x.user+(x.nama?' · '+x.nama:'');
+      const label=x.tamu?(x.nama||('Tamu '+String(x.wa||'').slice(-4)))+' · +'+x.wa:x.user+(x.nama?' · '+x.nama:'');
       return '<div class="cl-item" onclick="chatBukaThread(\''+esc(un).replace(/'/g,"\\'")+'\')">'+
       '<div class="cl-av">'+(x.tamu?'👤':esc((x.nama||x.user||'?').trim()[0]||'?').toUpperCase())+'</div>'+
       '<div class="cl-main"><div class="cl-user">'+esc(label)+'</div>'+
@@ -3368,11 +3408,11 @@ if(TOKEN){muatData();}else{$('auth').classList.add('show');}
 // cek versi backend (appVer di Code.gs) — pastikan Code.gs sudah ter-deploy ulang
 function cekVersi(){
   apiCall('appVer',[],v=>{
-      const e=$('app-ver');if(e&&v==='v31-14')e.textContent='v31-14 ✓';
-      const s=$('app-ver-side');if(s&&v==='v31-14')s.textContent='v31-14';
+      const e=$('app-ver');if(e&&v==='v31-15')e.textContent='v31-15 ✓';
+      const s=$('app-ver-side');if(s&&v==='v31-15')s.textContent='v31-15';
   },()=>{
-      const e=$('app-ver');if(e){e.textContent='v31-14 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
-      const s=$('app-ver-side');if(s){s.textContent='v31-14 · server lama';s.style.color='var(--red)';}
+      const e=$('app-ver');if(e){e.textContent='v31-15 · Code.gs BELUM ter-deploy ulang';e.style.color='var(--red)';}
+      const s=$('app-ver-side');if(s){s.textContent='v31-15 · server lama';s.style.color='var(--red)';}
   });
 }
 cekVersi();
